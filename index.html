@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>2026 삿포로 4박 5일 맞춤 여행 웹앱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
+<style>
+:root {
+  --bg: #F6F7FB;
+  --surface: #FFFFFF;
+  --surface-2: #F1F4F9;
+  --border: #E5E9F2;
+  --text: #141B2D;
+  --muted: #647087;
+  --primary: #4F5DF5;
+  --primary-soft: #EEF0FF;
+  --ok: #059669;
+  --ok-bg: #ECFDF5;
+  --warn: #D97706;
+  --warn-bg: #FFFBEB;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --shadow-sm: 0 2px 8px rgba(20,27,45,0.05);
+  --shadow-md: 0 8px 24px rgba(20,27,45,0.12);
+  --radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+  padding-bottom: 78px;
+}
+a { color: var(--primary); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+img { display: block; max-width: 100%; }
+
+/* Hero */
+.hero { position: relative; background: #141B2D; color: #fff; overflow: hidden; }
+.hero-bg {
+  position: absolute; inset: 0;
+  background: url('https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Sapporo_White_Illumination_2016_%28184517225%29.jpeg/1280px-Sapporo_White_Illumination_2016_%28184517225%29.jpeg') center/cover no-repeat;
+  filter: brightness(0.42) saturate(1.1); transform: scale(1.03);
+}
+.hero-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,24,48,0.42) 0%, rgba(16,24,48,0.9) 100%); }
+.hero-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 20px 16px 16px; }
+.hero-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.hbadge {
+  font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); color: #F1F5FF;
+}
+.hbadge.accent { background: var(--primary); border-color: #7C87FF; color: #fff; }
+.hero h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); font-weight: 800; letter-spacing: -0.025em; }
+.hero-sub { margin: 5px 0 13px; font-size: 13px; color: #D4DEF5; display: flex; gap: 8px; flex-wrap: wrap; }
+.quick-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.quick-chips::-webkit-scrollbar { display: none; }
+.qchip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+  background: rgba(255,255,255,0.96); color: var(--text); white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+}
+.qchip.primary { background: var(--primary); color: #fff; }
+
+/* Nav */
+.top-nav-wrap {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.top-nav {
+  max-width: 1120px; margin: 0 auto; padding: 8px 14px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.top-nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 700;
+  color: var(--muted); white-space: nowrap;
+}
+.nav-btn:hover { background: var(--surface-2); color: var(--text); }
+.nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(79,93,245,0.28); }
+
+.bottom-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.bnav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 5px 2px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted);
+}
+.bnav-btn.active { color: var(--primary); background: var(--primary-soft); }
+@media (max-width: 680px) {
+  .bottom-nav { display: block; }
+  .top-nav-wrap { display: none; }
+}
+
+/* Container */
+.container { max-width: 1120px; margin: 0 auto; padding: 14px 14px 28px; }
+.section { display: none; }
+.section.active { display: block; }
+
+.alert-strip {
+  background: var(--warn-bg); border: 1px solid #FDE68A; color: #92400E;
+  border-radius: 13px; padding: 10px 13px; margin-bottom: 13px; font-size: 12.8px;
+}
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.day-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.day-pills::-webkit-scrollbar { display: none; }
+.day-pill {
+  padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
+}
+.day-pill.active { color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(79,93,245,0.25); }
+
+.seg-toggle { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
+.seg-btn { padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.seg-btn.active { background: var(--text); color: #fff; }
+
+/* Built-in Zero-Dependency Interactive SVG Route Map */
+.map-shell {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 15px;
+  background: #DCEBFA;
+}
+.svg-map-stage {
+  position: relative; width: 100%; height: 420px; overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #E7F2FD 0%, #D4E6F9 100%);
+  user-select: none;
+}
+.svg-map-stage.compact { height: 320px; }
+@media (max-width: 680px) {
+  .svg-map-stage { height: 340px; }
+  .svg-map-stage.compact { height: 270px; }
+}
+.svg-map-stage svg { width: 100%; height: 100%; display: block; }
+.map-pin-g { cursor: pointer; transition: transform .15s ease; }
+.map-pin-g:hover circle.pin-bg { filter: brightness(1.12); }
+.map-popup-card {
+  display: none; position: absolute; left: 12px; bottom: 12px; z-index: 15;
+  width: min(320px, calc(100% - 24px)); background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow-md); padding: 10px; gap: 10px; align-items: center;
+}
+.map-popup-card.show { display: flex; }
+.map-popup-card img { width: 76px; height: 64px; object-fit: cover; border-radius: 9px; flex-shrink: 0; background: #E2E8F0; }
+.map-legend {
+  position: absolute; top: 10px; left: 10px; z-index: 10;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px;
+  font-size: 11.5px; font-weight: 700; color: var(--text);
+  display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 20px);
+}
+.map-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--border);
+}
+.gmap-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+  background: var(--primary-soft); color: var(--primary);
+}
+.gmap-btn:hover { background: var(--primary); color: #fff; }
+
+/* Timeline */
+.day-banner {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 13px 15px; margin-bottom: 13px; display: flex; justify-content: space-between;
+  align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.day-banner h2 { margin: 0; font-size: 16.5px; font-weight: 800; }
+.day-banner .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.hotel-chip { font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+
+.timeline { display: flex; flex-direction: column; }
+.transit-pill-row { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 26px; position: relative; }
+.transit-pill-row::before { content: ""; position: absolute; left: 15px; top: 0; bottom: 0; border-left: 2px dashed #CBD5E1; }
+.transit-pill {
+  font-size: 11.5px; font-weight: 700; color: var(--primary);
+  background: #fff; border: 1px solid #C7D2FE; padding: 3px 10px; border-radius: 999px;
+}
+.stop-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+  padding: 13px 14px; display: grid; grid-template-columns: 32px 1fr 116px; gap: 12px;
+  align-items: start; box-shadow: var(--shadow-sm);
+}
+@media (max-width: 560px) { .stop-card { grid-template-columns: 28px 1fr 86px; gap: 9px; padding: 11px; } }
+.stop-num {
+  width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 12.5px;
+  display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.stop-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.stop-time { font-size: 12.5px; font-weight: 800; color: var(--primary); }
+.badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.danger { background: var(--danger-bg); color: var(--danger); }
+.badge.pri { background: var(--primary-soft); color: var(--primary); }
+.stop-title { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+.stop-desc { font-size: 13px; color: #3B465E; margin: 0 0 6px; }
+.stop-tip {
+  font-size: 12px; color: #4B5563; background: #F8FAFC; border-left: 3px solid var(--primary);
+  padding: 5px 8px; border-radius: 0 8px 8px 0; margin-bottom: 7px;
+}
+.stop-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.mini-btn {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+  padding: 4px 9px; border-radius: 8px; background: var(--surface-2); color: var(--text);
+}
+.mini-btn.has-memo { background: #FEF3C7; color: #B45309; }
+.stop-thumb {
+  width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 11px;
+  cursor: zoom-in; background: #E2E8F0; border: 1px solid var(--border);
+}
+
+/* Day 4 A/B & Day 5 Reverse */
+.ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 720px) { .ab-grid { grid-template-columns: 1fr; } }
+.ab-card { background: var(--surface); border: 2px solid var(--border); border-radius: 15px; padding: 13px; cursor: pointer; }
+.ab-card.selected { border-color: var(--primary); background: #FAFAFF; box-shadow: 0 4px 16px rgba(79,93,245,0.12); }
+.ab-card h3 { margin: 0 0 5px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; }
+.ab-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+.reverse-box { background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; border-radius: 15px; padding: 14px; margin-bottom: 14px; }
+.reverse-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 10px; }
+.rstep { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 10px; }
+.rstep.crit { background: rgba(220,38,38,0.28); border-color: #F87171; }
+.rstep .t { font-size: 12.5px; font-weight: 800; color: #93C5FD; }
+.rstep.crit .t { color: #FCA5A5; }
+.rstep .l { font-size: 12px; font-weight: 600; margin-top: 2px; }
+
+/* Timetable */
+.tt-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow-sm); }
+.tt-grid { display: grid; grid-template-columns: 52px repeat(5, minmax(160px, 1fr)); min-width: 860px; }
+.tt-head { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); background: #FAFBFD; }
+.tt-head .d { font-size: 13px; font-weight: 800; }
+.tt-head .h { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.tt-axis { position: relative; height: 960px; border-right: 1px solid var(--border); background: #FAFBFD; }
+.tt-hour-lbl { position: absolute; left: 0; right: 6px; text-align: right; font-size: 11px; font-weight: 700; color: var(--muted); transform: translateY(-7px); }
+.tt-col {
+  position: relative; height: 960px; border-left: 1px solid var(--border);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, #F1F5F9 59px, #F1F5F9 60px);
+}
+.tt-block {
+  position: absolute; left: 5px; right: 5px; border-radius: 10px;
+  padding: 5px 7px; font-size: 11.5px; overflow: hidden; cursor: pointer;
+  border-left: 3.5px solid var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.tt-block .bt { font-weight: 800; font-size: 10.5px; }
+.tt-block .bn { font-weight: 700; line-height: 1.25; margin-top: 1px; }
+
+/* Shopping */
+.shop-tip-banner { background: linear-gradient(135deg, #EEF0FF, #E0F2FE); border: 1px solid #C7D2FE; border-radius: 15px; padding: 13px 15px; margin-bottom: 13px; }
+.shop-tip-banner h3 { margin: 0 0 6px; font-size: 14.5px; }
+.shop-tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; font-size: 12.5px; }
+.shop-tip-item { background: rgba(255,255,255,0.8); padding: 8px 10px; border-radius: 10px; }
+.shop-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.search-input { flex: 1; min-width: 190px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-size: 13.5px; outline: none; }
+.cart-bar { background: var(--text); color: #fff; border-radius: 13px; padding: 11px 15px; margin-bottom: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 13px; }
+.shop-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
+.shop-card.checked { opacity: 0.6; }
+.shop-card-top { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 13px; }
+.shop-img-wrap {
+  width: 104px; height: 104px; border-radius: 12px; overflow: hidden;
+  background: #fff; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: zoom-in;
+}
+.shop-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.shop-price { font-size: 16.5px; font-weight: 800; color: var(--primary); margin: 4px 0 2px; }
+.shop-price span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.shop-ja { font-size: 11.5px; color: var(--muted); }
+.shop-body { padding: 0 13px 13px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; flex: 1; }
+.cheap-box { background: var(--ok-bg); border: 1px solid #A7F3D0; color: #065F46; padding: 7px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; }
+.where-box { background: #F8FAFC; border: 1px solid var(--border); color: #334155; padding: 6px 10px; border-radius: 10px; font-size: 12px; }
+.review-box { color: #475569; font-size: 12.5px; line-height: 1.45; }
+.shop-foot { border-top: 1px solid var(--border); padding: 9px 13px; background: #FAFBFD; display: flex; justify-content: space-between; align-items: center; }
+.check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.check-label input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+/* Food & Budget */
+.food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 13px; }
+.food-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+.food-img { width: 100%; height: 165px; object-fit: cover; background: #E2E8F0; }
+.food-body { padding: 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.food-body h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-bottom: 15px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 14px; }
+.kpi .lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+.kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; margin-bottom: 15px; }
+.btable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.btable th, .btable td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.btable th { background: #FAFBFD; font-weight: 700; color: var(--muted); font-size: 12px; }
+
+/* Modals */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(15,23,42,0.58); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 16px;
+}
+.modal-bg.open { display: flex; }
+.modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; padding: 18px; box-shadow: var(--shadow-md); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+.memo-textarea { width: 100%; min-height: 110px; padding: 11px; border-radius: 12px; border: 2px solid var(--primary); font-family: inherit; font-size: 14px; outline: none; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.btn-cancel { padding: 9px 16px; border-radius: 10px; background: var(--surface-2); color: var(--text); font-weight: 700; }
+.btn-save { padding: 9px 18px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; }
+.lightbox-img { max-width: 92vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grad"></div>
+  <div class="hero-inner">
+    <div class="hero-badges">
+      <span class="hbadge accent">최종 일정 반영 · 2026-12-08 기준</span>
+      <span class="hbadge">성인 1인 효율·힐링 혼행</span>
+      <span class="hbadge">음성역 ↔ 청주공항 ↔ 신치토세</span>
+    </div>
+    <h1>2026 삿포로 4박 5일 여행 플래너</h1>
+    <div class="hero-sub">
+      <span>📅 2026.12.14(월) ~ 12.18(금)</span>
+      <span>•</span>
+      <span>❄️ 삿포로 · 비에이 · 조잔케이 · 오타루</span>
+      <span>•</span>
+      <span>💱 ¥1 = 9.05원</span>
+    </div>
+    <div class="quick-chips">
+      <button class="qchip primary" onclick="switchTab('allmap')">🗺️ 전체 동선지도</button>
+      <button class="qchip" onclick="openInfoModal('flight')">✈️ 항공·교통</button>
+      <button class="qchip" onclick="openInfoModal('hotel')">🏨 숙소 3곳</button>
+      <button class="qchip" onclick="openInfoModal('checklist')">✅ 체크리스트</button>
+      <button class="qchip" onclick="switchTab('shop')">🛍️ 스토어별 구매리스트</button>
+      <button class="qchip" onclick="switchTab('budget')">💰 확정 ₩942,146</button>
+    </div>
+  </div>
+</header>
+
+<div class="top-nav-wrap">
+  <nav class="top-nav">
+    <button class="nav-btn active" data-tab="allmap" onclick="switchTab('allmap')">🗺️ 전체 동선지도</button>
+    <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">📅 날짜별 일정 · 지도</button>
+    <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')">🛍️ 스토어별 구매리스트</button>
+    <button class="nav-btn" data-tab="food" onclick="switchTab('food')">🍜 맛집 후보 (양고기 제외)</button>
+    <button class="nav-btn" data-tab="budget" onclick="switchTab('budget')">💰 비용 · 예약 · 면세</button>
+  </nav>
+</div>
+
+<main class="container">
+
+  <!-- TAB 1: 전체 동선지도 -->
+  <section id="tab-allmap" class="section active">
+    <div class="alert-strip">
+      <strong>⚠️ 오늘(12/8) 확인 필요:</strong> ① 비에이 투어 무료취소 오늘 마감 · 하차지(오도리 vs 스스키노) 투어비스 상세 확인 ② 12/14 공항 ATM 카드 확인(세븐뱅크 권장) ③ 식당 예약 0건(현장 즉석 선택)
+    </div>
+
+    <div class="toolbar">
+      <div class="day-pills" id="allmap-filters">
+        <button class="day-pill active" style="background:var(--text)" onclick="renderAllSvgMap(0, this)">전체 5일 동선</button>
+        <button class="day-pill" onclick="renderAllSvgMap(1, this)">1일 (12/14 삿포로)</button>
+        <button class="day-pill" onclick="renderAllSvgMap(2, this)">2일 (12/15 비에이)</button>
+        <button class="day-pill" onclick="renderAllSvgMap(3, this)">3일 (12/16 조잔케이)</button>
+        <button class="day-pill" onclick="renderAllSvgMap(4, this)">4일 (12/17 오타루)</button>
+        <button class="day-pill" onclick="renderAllSvgMap(5, this)">5일 (12/18 귀국)</button>
+      </div>
+    </div>
+
+    <div class="map-shell">
+      <div class="svg-map-stage" id="all-svg-stage">
+        <div class="map-legend" id="all-map-legend"></div>
+        <svg id="all-svg-map" viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="map-popup-card" id="all-map-popup"></div>
+      </div>
+      <div class="map-bar">
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">📍 지도의 번호 핀을 누르면 관광지 실제 사진과 도착 시각이 표시됩니다.</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a class="gmap-btn" href="https://www.google.com/maps/dir/New+Chitose+Airport/Sapporo+Station/Biei+Hokkaido/Jozankei+Onsen/Otaru+Canal" target="_blank" rel="noopener">🌍 구글맵 전체보기</a>
+          <button class="gmap-btn" onclick="switchTab('schedule')">날짜별 상세 &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="allmap-daycards"></div>
+  </section>
+
+  <!-- TAB 2: 날짜별 일정 -->
+  <section id="tab-schedule" class="section">
+    <div class="toolbar">
+      <div class="day-pills" id="sched-day-pills"></div>
+      <div class="seg-toggle">
+        <button class="seg-btn active" id="btn-view-list" onclick="setSchedView('list')">목록 · 지도</button>
+        <button class="seg-btn" id="btn-view-tt" onclick="setSchedView('tt')">시간표</button>
+      </div>
+    </div>
+
+    <div id="sched-list-view">
+      <div id="day-special-banner"></div>
+      <div class="map-shell">
+        <div class="svg-map-stage compact" id="day-svg-stage">
+          <div class="map-legend" id="day-map-legend"></div>
+          <svg id="day-svg-map" viewBox="0 0 900 340" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="map-popup-card" id="day-map-popup"></div>
+        </div>
+        <div class="map-bar">
+          <span id="day-map-caption" style="font-size:12.5px;font-weight:700;color:var(--text);"></span>
+          <a id="day-gmaps-link" class="gmap-btn" target="_blank" rel="noopener">🧭 Google Maps에서 열기</a>
+        </div>
+      </div>
+      <div id="day-header-box"></div>
+      <div id="day-timeline" class="timeline"></div>
+    </div>
+
+    <div id="sched-tt-view" style="display:none;">
+      <div class="alert-strip" style="background:var(--primary-soft);border-color:#C7D2FE;color:#312E81;">
+        <strong>✨ 5일 한눈에 시간표:</strong> 각 일정 블록을 클릭하면 바로 개인 메모를 남길 수 있습니다.
+      </div>
+      <div class="tt-wrap">
+        <div class="tt-grid" id="timetable-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 스토어별 구매리스트 -->
+  <section id="tab-shop" class="section">
+    <div class="shop-tip-banner">
+      <h3>💡 삿포로 최저가 쇼핑 전략 (어디가 제일 싼가?)</h3>
+      <div class="shop-tip-grid">
+        <div class="shop-tip-item"><strong>💊 의약품·영양제:</strong> <b>다이코쿠드럭 · 츠루하드럭</b>이 돈키호테보다 보통 ¥300~1,000 저렴!</div>
+        <div class="shop-tip-item"><strong>🍫 과자·라면·생활잡화:</strong> <b>MEGA 돈키호테 타누키코지 본점</b>이 종류 최다 & 최저가.</div>
+        <div class="shop-tip-item"><strong>🧾 면세 사후환급 (2026.11~):</strong> 매장 10% 포함 결제 → 12/18 신치토세 <b>세관 확인 후 환급</b>!</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="day-pills" id="shop-store-pills">
+        <button class="day-pill active" style="background:var(--primary)" onclick="filterShop('all', this)">전체</button>
+        <button class="day-pill" onclick="filterShop('brand', this)">🧥 몽벨·유니클로·면세</button>
+        <button class="day-pill" onclick="filterShop('cvs', this)">🏪 편의점</button>
+        <button class="day-pill" onclick="filterShop('drug', this)">💊 드럭스토어</button>
+        <button class="day-pill" onclick="filterShop('donki', this)">🐧 돈키호테</button>
+        <button class="day-pill" onclick="filterShop('matsukiyo', this)">🏥 마츠키요</button>
+        <button class="day-pill" onclick="filterShop('daiso', this)">💯 다이소</button>
+      </div>
+    </div>
+
+    <div class="shop-controls">
+      <input id="shop-search" class="search-input" type="search" placeholder="제품명, 일본어명, 효능, 매장 검색 (예: 파브론, 안약, 츠루하)..." oninput="renderShop()" />
+      <select id="shop-sort" class="search-input" style="flex:0 0 auto;min-width:140px;" onchange="renderShop()">
+        <option value="default">추천순</option>
+        <option value="low">가격 낮은순</option>
+        <option value="high">가격 높은순</option>
+        <option value="unchecked">미구매만 보기</option>
+      </select>
+    </div>
+
+    <div class="cart-bar">
+      <div>🛒 구매 체크: <strong id="cart-count">0개</strong> / 전체 <span id="cart-total-cnt">0</span>개</div>
+      <div>예상 합계: <strong id="cart-yen" style="color:#93C5FD;">¥0</strong> (<span id="cart-krw">₩0</span>)</div>
+    </div>
+
+    <div class="shop-grid" id="shop-grid"></div>
+  </section>
+
+  <!-- TAB 4: 맛집 후보 -->
+  <section id="tab-food" class="section">
+    <div class="alert-strip" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;">
+      <strong>🍜 식당 예약 0건 · 양고기(징기스칸) 제외:</strong> 모든 끼니가 자유 선택입니다. 현지에서 동선과 대기 상황에 맞춰 골라보세요!
+    </div>
+    <div class="toolbar">
+      <div class="day-pills" id="food-area-pills">
+        <button class="day-pill active" style="background:var(--primary)" onclick="filterFood('all', this)">전체</button>
+        <button class="day-pill" onclick="filterFood('삿포로역', this)">삿포로역</button>
+        <button class="day-pill" onclick="filterFood('오도리·스스키노', this)">오도리·스스키노</button>
+        <button class="day-pill" onclick="filterFood('오타루', this)">오타루</button>
+        <button class="day-pill" onclick="filterFood('비에이', this)">비에이</button>
+        <button class="day-pill" onclick="filterFood('신치토세공항', this)">신치토세공항</button>
+      </div>
+    </div>
+    <div class="food-grid" id="food-grid"></div>
+  </section>
+
+  <!-- TAB 5: 비용 -->
+  <section id="tab-budget" class="section">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">확정 비용 합계 (¥1=9.05원)</div>
+        <div class="val" style="color:var(--primary);">₩942,146</div>
+        <div class="sub">원화 ₩631,478 + 엔화 ¥34,328</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">현지 예정 비용 (식비·교통·쇼핑)</div>
+        <div class="val">¥54,030~84,230</div>
+        <div class="sub">약 ₩489,000 ~ ₩762,000</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">현장 필수 세금 (숙박세+입탕세)</div>
+        <div class="val" style="color:var(--warn);">¥1,450</div>
+        <div class="sub">마이스테이스 ¥600 · 하나모미지 ¥550 · KOKO ¥300</div>
+      </div>
+    </div>
+
+    <h3 style="margin:6px 0 10px;font-size:15.5px;">✅ 확정 결제 및 예약 내역 (드라이브 PDF 바로열기)</h3>
+    <div class="table-wrap">
+      <table class="btable">
+        <thead><tr><th>구분</th><th>항목</th><th>금액</th><th>상태</th><th>예약 파일 (PDF)</th></tr></thead>
+        <tbody id="budget-confirmed-body"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:6px 0 10px;font-size:15.5px;">💴 현지 예정 비용 (교통·세금·식비·쇼핑)</h3>
+    <div class="table-wrap">
+      <table class="btable">
+        <thead><tr><th>구분</th><th>항목</th><th>예상(엔)</th><th>상태</th><th>비고 · 파일</th></tr></thead>
+        <tbody id="budget-local-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:15.5px;">📂 구글 드라이브 예약 확정서 · 바우처 PDF 보관함 (15건)</h3>
+        <a class="gmap-btn" href="https://drive.google.com/drive/folders/1Wb5W0x7o_sladkv029eKo2sa4lDXrn8s" target="_blank" rel="noopener">📁 드라이브 전체 폴더 열기</a>
+      </div>
+      <div id="drive-docs-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;"></div>
+    </div>
+
+    <div class="card" style="padding:16px;">
+      <h3 style="margin:0 0 8px;font-size:15px;">🚨 2026-11-01 면세 사후환급 & ATM 필수 가이드</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:6px;">
+        <li><strong>면세 사후환급:</strong> 매장에서 소비세 10% 포함 결제 → 12/18 신치토세공항 도착 후 Wi-Fi(<code>Customs_WiFi_For_TaxRefund</code> / PW: <code>jcustoms</code>) 연결 → VJW 면세 수속 → <strong>초록색 Completed 확인 후 수하물 위탁!</strong></li>
+        <li><strong>ATM 인출:</strong> 2026-12-16부터 이온은행 해외카드 수수료 ¥880. <strong>세븐뱅크 ATM</strong> 사용, 출금 통화 <strong>JPY</strong>, PIN 4자리 입력.</li>
+        <li><strong>갓파라이너:</strong> 12/16 15:00 호쿠렌빌딩 앞 노상 27번 승강장 (구 버스터미널 아님) / 12/17 유노마치 09:54 탑승.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-btn active" data-tab="allmap" onclick="switchTab('allmap')"><span>🗺️</span><span>전체지도</span></button>
+    <button class="bnav-btn" data-tab="schedule" onclick="switchTab('schedule')"><span>📅</span><span>일정·지도</span></button>
+    <button class="bnav-btn" data-tab="shop" onclick="switchTab('shop')"><span>🛍️</span><span>구매리스트</span></button>
+    <button class="bnav-btn" data-tab="food" onclick="switchTab('food')"><span>🍜</span><span>맛집</span></button>
+    <button class="bnav-btn" data-tab="budget" onclick="switchTab('budget')"><span>💰</span><span>비용</span></button>
+  </div>
+</nav>
+
+<!-- MEMO MODAL -->
+<div class="modal-bg" id="memo-modal" onclick="if(event.target===this)closeModal('memo-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="memo-title">메모</h3>
+      <button onclick="closeModal('memo-modal')" style="font-size:20px;color:var(--muted);">✕</button>
+    </div>
+    <textarea id="memo-input" class="memo-textarea" placeholder="현지에서 참고할 메모를 입력하세요 (자동 저장)..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('memo-modal')">취소하기</button>
+      <button class="btn-save" onclick="saveMemo()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-bg" id="info-modal" onclick="if(event.target===this)closeModal('info-modal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="info-modal-title">정보</h3>
+      <button onclick="closeModal('info-modal')" style="font-size:20px;color:var(--muted);">✕</button>
+    </div>
+    <div id="info-modal-body" style="font-size:13.5px;color:#334155;"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="modal-bg" id="lightbox-modal" onclick="closeModal('lightbox-modal')">
+  <img id="lightbox-img" class="lightbox-img" referrerpolicy="no-referrer" src="" alt="확대 사진" />
+</div>
+
+<script>
+const DAYS = [{"day": 1, "date": "2026-12-14", "label": "1일차 · 12/14 (월)", "short": "1일 (12/14)", "title": "청주에서 삿포로로, 첫 설경과 야경", "color": "#4F5DF5", "pastel": "#EEF0FF", "hotel": "호텔 마이스테이스 삿포로 스테이션 (1박차)", "summary": "음성역 출발 → 청주공항 RF356 → 신치토세 → 마이스테이스 → 유니클로 도큐 → JR타워 T38", "gmaps_url": "https://www.google.com/maps/dir/New+Chitose+Airport/Sapporo+Station/Hotel+Mystays+Sapporo+Station/Tokyu+Department+Store+Sapporo/JR+Tower+Observatory+T38", "stops": [{"id": "d1_1", "time": "10:07", "end": "10:33", "title": "음성역 → 청주공항역 (무궁화호 1182)", "cat": "교통", "status": "확정", "lat": null, "lng": null, "short_name": "청주공항", "img": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Cheongju_airport_20090404.jpg", "desc": "음성 집 출발 · 무궁화호 1182번 10:07→10:33 (26분, ₩2,600). 비행기 출발 2시간 57분 전 여유 도착.", "transit": "무궁화호 26분", "cost": "₩2,600", "tip": "동탄 자차 아님! 여권·보조배터리·핫팩·아이젠 최종 점검."}, {"id": "d1_2", "time": "13:30", "end": "16:00", "title": "에어로케이 RF356 (청주 → 신치토세공항)", "cat": "항공", "status": "결제 완료", "lat": 42.7752, "lng": 141.6925, "short_name": "신치토세공항", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/New_CHITOSE_Airport_terminal.jpg/960px-New_CHITOSE_Airport_terminal.jpg", "desc": "청주국제공항(CJJ) 13:30 출발 → 신치토세공항(CTS) 16:00 도착 (2시간 30분 · 시차 없음 · 위탁 15kg 포함).", "transit": "항공 2시간 30분", "cost": "사전결제", "tip": "도착 후 입국심사·수하물 수령(약 35분). Visit Japan Web QR 미리 캡처."}, {"id": "d1_3", "time": "16:35", "end": "17:00", "title": "신치토세공항 세븐뱅크 ATM 인출", "cat": "준비", "status": "현장", "lat": 42.7875, "lng": 141.6813, "short_name": "공항 ATM", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/New_CHITOSE_Airport_terminal.jpg/960px-New_CHITOSE_Airport_terminal.jpg", "desc": "현금 ¥20,000~30,000 인출 (출금 통화 JPY 선택 · 비밀번호 4자리). 세븐뱅크 ATM 사용 권장.", "transit": "공항 내 5분", "cost": "수수료 확인", "tip": "⚠ 이온은행 해외카드 880엔 수수료는 12/16부터 적용(Visa 카드면 12/15까지 무료 여부 확인)."}, {"id": "d1_4", "time": "17:06", "end": "17:44", "title": "JR 쾌속 에어포트 137호 → 삿포로역", "cat": "교통", "status": "현장결제", "lat": 43.0686, "lng": 141.3508, "short_name": "삿포로역", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/JR_Sapporo_Sta03n3200.jpg/1280px-JR_Sapporo_Sta03n3200.jpg", "desc": "신치토세공항 17:06 출발 → 삿포로역 5번선 17:44 도착 (38분 · 자유석 ¥1,230). 조기 탑승 대안: 135호 16:54→17:33.", "transit": "JR 38분 · ¥1,230", "cost": "¥1,230", "tip": "하나 트래블로그/교통카드 자유석 탑승. 지정석(u시트) 불필요."}, {"id": "d1_5", "time": "17:45", "end": "18:00", "title": "호텔 마이스테이스 삿포로 스테이션 체크인", "cat": "숙소", "status": "결제 완료", "lat": 43.0706, "lng": 141.3484, "short_name": "마이스테이스", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y6/Y333496/Y333496A16.jpg", "desc": "삿포로역 북출구 도보 2~3분. 2박(12/14~16) 조식 1인 포함, 짐 풀고 가볍게 외출.", "transit": "도보 3분", "cost": "₩169,036(2박) + 숙박세 ¥600", "tip": "숙박세 2박 ¥600 현장 결제 (2026년 4월 시행)."}, {"id": "d1_6", "time": "18:00", "end": "18:35", "title": "유니클로 도큐백화점 삿포로점 7층", "cat": "쇼핑", "status": "현장", "lat": 43.0668, "lng": 141.3533, "short_name": "도큐 유니클로", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Sapporo-Tokyu-Department-Store01.JPG/640px-Sapporo-Tokyu-Department-Store01.JPG", "desc": "심리스 다운 파카 현행 모델(E478577) 재고·사이즈 확인 (20:00 마감이라 저녁 전 우선 방문).", "transit": "도보 5분", "cost": "재고 확인 후 결정", "tip": "재고 없으면 무리하지 않고 한국 구매 검토. 5,500엔 이상 시 면세 사후환급 가능."}, {"id": "d1_7", "time": "19:00", "end": "20:00", "title": "삿포로역·오도리 근처 저녁 (미정)", "cat": "식사", "status": "미정", "lat": 43.0655, "lng": 141.352, "short_name": "삿포로 저녁", "img": "https://suage.info/wp/wp-content/themes/suage/assets/img/home/visual_slide2.png", "desc": "식당 예약 0건 · 양고기(징기스칸) 제외! 맛집 탭에서 컨디션에 따라 즉석 선택 (스아게플러스, 잇핀, 메시토준마이 등).", "transit": "도보 5~10분", "cost": "¥1,500~3,000", "tip": "샤바조는 양고기 육수라 제외 방향. 첫날은 삿포로역 반경 3km 내 가볍게."}, {"id": "d1_8", "time": "20:10", "end": "21:05", "title": "JR타워 전망대 T38 야경", "cat": "야경", "status": "현장결제", "lat": 43.0681, "lng": 141.3525, "short_name": "JR타워 T38", "img": "https://www.visit-hokkaido.jp/lsc/upfile/spot/0001/0012/10012_1_l.jpg", "desc": "삿포로역 직결 38층 파노라마 설경 야경! 22:00 마감 (마지막 입장 21:30 · 입장료 ¥740).", "transit": "도보 5분", "cost": "¥740", "tip": "TV타워 아님! 오도리 일루미네이션·뮌헨 마켓은 4일차(12/17) 저녁 동선으로 이동됨."}, {"id": "d1_9", "time": "21:10", "end": "22:15", "title": "마이스테이스 복귀 · 휴식", "cat": "숙소", "status": "확정", "lat": 43.0706, "lng": 141.3484, "short_name": "마이스테이스", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y6/Y333496/Y333496A16.jpg", "desc": "편의점 간식 픽업 후 22:15 취침. 내일 06:20 기상 (비에이 투어 07:10 집결 대비).", "transit": "도보 3분", "cost": "¥0", "tip": "핫팩·아이젠·보조배터리·장갑 미리 꺼내두기."}]}, {"day": 2, "date": "2026-12-15", "label": "2일차 · 12/15 (화)", "short": "2일 (12/15)", "title": "비에이·후라노 순백의 설원 버스투어", "color": "#0EA5E9", "pastel": "#E0F2FE", "hotel": "호텔 마이스테이스 삿포로 스테이션 (2박차)", "summary": "삿포로역 북출구 집결 → 패치워크 로드 → 준페이 → 탁신관 → 흰수염폭포·청의호수 → 닝구르테라스 → 오도리 쇼핑", "gmaps_url": "https://www.google.com/maps/dir/Sapporo+Station+North+Exit/Seven+Stars+Tree+Biei/Junpei+Biei/Takushinkan+Biei/Shirahige+Waterfall/Ningle+Terrace+Furano/Odori+Park+Sapporo", "stops": [{"id": "d2_1", "time": "06:20", "end": "07:05", "title": "기상 · 호텔 조식 · 방한 완비", "cat": "숙소", "status": "포함", "lat": 43.0706, "lng": 141.3484, "short_name": "마이스테이스", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y6/Y333496/Y333496A16.jpg", "desc": "마이스테이스 조식(1인 포함). 히트텍·장갑·모자·아이젠·핫팩 2~3개 패딩 주머니에 완비.", "transit": "호텔 내", "cost": "숙박 포함", "tip": "비에이는 삿포로 시내보다 체감온도가 5~8°C 더 낮습니다."}, {"id": "d2_2", "time": "07:10", "end": "07:30", "title": "JR삿포로역 북출구 집결 (07:30 정시 출발)", "cat": "투어", "status": "결제 완료", "lat": 43.0695, "lng": 141.3508, "short_name": "삿포로역 북출구", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/JR_Sapporo_Sta03n3200.jpg/1280px-JR_Sapporo_Sta03n3200.jpg", "desc": "북광장 공중화장실 앞 단체버스 정류장. 네이버 투어비스(하루하루투어) · 선착순 좌석.", "transit": "도보 3분", "cost": "₩62,162 사전결제", "tip": "⚠ 07:30 정시 출발 — 지각 시 탑승·환불 불가! 07:10까지 반드시 도착."}, {"id": "d2_3", "time": "10:30", "end": "11:30", "title": "비에이 패치워크 로드 설경", "cat": "관광", "status": "투어포함", "lat": 43.6087, "lng": 142.464, "short_name": "패치워크 로드", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Blue_Sky_And_White_World_%28131608635%29.jpeg/960px-Blue_Sky_And_White_World_%28131608635%29.jpeg", "desc": "세븐스타나무 · 켄과 메리의 나무 · 오야코나무. 끝없이 펼쳐진 순백의 구릉지 인생샷 스팟.", "transit": "투어버스 2시간 40분", "cost": "투어 포함", "tip": "눈밭 사유지(농지) 출입 엄금. 도로변 지정 포토존에서 촬영."}, {"id": "d2_4", "time": "11:45", "end": "13:00", "title": "비에이 준페이 (에비동 점심)", "cat": "식사", "status": "현장결제", "lat": 43.5882, "lng": 142.4673, "short_name": "비에이 준페이", "img": "https://youshokutocafejyunpei.com/img/sp_img1.jpg", "desc": "비에이 대표 새우튀김덮밥(에비동). 투어 예약석 이용, 식사비 ¥1,600~2,100 현장 결제.", "transit": "버스 15분", "cost": "¥1,600~2,100", "tip": "⚠ 준페이 실제 예약완료 여부는 투어 가이드에게 당일 아침 재확인."}, {"id": "d2_5", "time": "13:20", "end": "14:00", "title": "탁신관 & 자작나무 회랑", "cat": "관광", "status": "투어포함", "lat": 43.53, "lng": 142.4894, "short_name": "탁신관", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Takushin-kan_%E7%BE%8E%E7%91%9B%EF%BC%8D%E6%8B%93%E7%9C%9F%E9%A4%A8_P6300055.jpg/1280px-Takushin-kan_%E7%BE%8E%E7%91%9B%EF%BC%8D%E6%8B%93%E7%9C%9F%E9%A4%A8_P6300055.jpg", "desc": "사진작가 마에다 신조 갤러리와 눈 덮인 하얀 자작나무 숲 산책로.", "transit": "버스 20분", "cost": "투어 포함", "tip": "실내 갤러리 관람으로 몸을 잠시 녹이기 좋은 타이밍."}, {"id": "d2_6", "time": "14:20", "end": "15:10", "title": "흰수염폭포 & 청의호수", "cat": "관광", "status": "투어포함", "lat": 43.4746, "lng": 142.6391, "short_name": "흰수염폭포", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Shirahige-no-taki_Shirogane_Onsen_Biei_Hokkaido_Japan01s3.jpg/1280px-Shirahige-no-taki_Shirogane_Onsen_Biei_Hokkaido_Japan01s3.jpg", "desc": "영하에서도 얼지 않는 코발트블루 온천수 폭포와 눈 덮인 청의호수(아오이이케) 절경.", "transit": "버스 20분", "cost": "투어 포함", "tip": "블루리버 다리 위 강풍 매우 심함! 모자·장갑·목도리 필수."}, {"id": "d2_7", "time": "16:00", "end": "16:50", "title": "후라노 닝구르테라스 (동계 점등)", "cat": "야경", "status": "투어포함", "lat": 43.3204, "lng": 142.3578, "short_name": "닝구르테라스", "img": "https://www.visit-hokkaido.jp/lsc/upfile/spot/0001/1270/11270_1_l.jpg", "desc": "숲속 15개 통나무 공방 요정 마을. 일몰(16:10경) 직후 따뜻한 주황빛 조명 점등 (동계 12:00~20:45).", "transit": "버스 50분", "cost": "투어 포함", "tip": "⚠ 나무 계단 결빙 매우 심함 — 아이젠 착용 및 난간 잡기 필수."}, {"id": "d2_8", "time": "17:30", "end": "18:30", "title": "오도리 하차 → 몽벨·모후샌드 쇼핑", "cat": "쇼핑", "status": "확인필요", "lat": 43.0604, "lng": 141.3536, "short_name": "오도리·몽벨", "img": "https://store.montbell.jp/search/detail_img/678522/guide/top_left_1.jpg", "desc": "투어 복귀 하차 후 몽벨 아카렌가 테라스점(21:00 마감) · 모후샌드/아피아 쇼핑.", "transit": "버스 복귀", "cost": "자유 쇼핑", "tip": "⚠ 마스터 '오도리 하차' vs 예약캡처 '스스키노 하차' — 오늘(12/8) 무료취소 마감 전 투어비스 상세 확인!"}, {"id": "d2_9", "time": "18:30", "end": "21:00", "title": "오도리 근처 저녁 (미정) → 숙소 복귀", "cat": "식사", "status": "미정", "lat": 43.0597, "lng": 141.351, "short_name": "오도리 저녁", "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/hokkaido-gift-tanemi/cabinet/07423327/10396270/shingen-misoazi-3.jpg", "desc": "식당 예약 0건 · 후보: 쿠루쿠루즈시, 타이거카레 모유크 B2F, 라멘 신겐, 스아게플러스 등 (이츠모 코코 화요일 휴무 제외).", "transit": "도보·지하철", "cost": "¥1,500~3,000", "tip": "식사 후 마이스테이스 복귀 (2박차)."}]}, {"day": 3, "date": "2026-12-16", "label": "3일차 · 12/16 (수)", "short": "3일 (12/16)", "title": "삿포로역 쇼핑 후 조잔케이 온천 료칸", "color": "#F59E0B", "pastel": "#FEF3C7", "hotel": "조잔케이 온천 하나모미지 (1박 · 조/석식 포함)", "summary": "체크아웃·짐보관 → 삿포로역 쇼핑 → 호쿠렌빌딩 27번 승강장 → 갓파라이너 15:00 → 하나모미지 가이세키 & 전세탕 '가쿠유'", "gmaps_url": "https://www.google.com/maps/dir/Hotel+Mystays+Sapporo+Station/Daimaru+Sapporo/Hokuren+Building+Sapporo/Jozankei+Onsen+Hanamomiji", "stops": [{"id": "d3_1", "time": "08:30", "end": "09:40", "title": "기상 · 조식 · 체크아웃 및 짐 보관", "cat": "숙소", "status": "확정", "lat": 43.0706, "lng": 141.3484, "short_name": "마이스테이스", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y6/Y333496/Y333496A16.jpg", "desc": "마이스테이스 조식 후 짐 정리, 09:40 체크아웃하고 프런트 무료 짐 보관 (당일 14:00 회수).", "transit": "호텔 내", "cost": "¥0", "tip": "홋카이도대학 일정은 삭제되고 삿포로역 앞 쇼핑으로 확정 교체되었습니다."}, {"id": "d3_2", "time": "10:00", "end": "12:40", "title": "삿포로역 앞 쇼핑 (다이마루·스텔라·ABC마트)", "cat": "쇼핑", "status": "확정", "lat": 43.068, "lng": 141.3496, "short_name": "다이마루·스텔라", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Sapporo_station1.jpg/1280px-Sapporo_station1.jpg", "desc": "10:00 개점 맞춰 다이마루 백화점 · 스텔라플레이스 · ABC마트 · 몽벨 아카렌가 테라스점 여유 쇼핑.", "transit": "도보 3분", "cost": "자유 쇼핑", "tip": "12/16 정상 영업. 실내 위주 동선이라 추위 부담 없이 쇼핑 가능."}, {"id": "d3_3", "time": "11:30", "end": "12:40", "title": "삿포로역 근처 점심 (미정)", "cat": "식사", "status": "미정", "lat": 43.0685, "lng": 141.3515, "short_name": "스텔라 점심", "img": "https://butadon-ippin.com/wp/wp-content/themes/butadon-ippin-theme/assets/images/restaurant/obihiro-honten.jpg", "desc": "후보: 다이마루 8F 식당가 / 스텔라플레이스 6F(잇핀 부타동·네무로 하나마루) / 산겐부타 연구소. 저녁 가이세키(17:30) 대비 적당히.", "transit": "도보 2분", "cost": "¥1,200~2,000", "tip": "식당 예약 0건 · 잇핀은 후보 중 하나일 뿐 확정 아님."}, {"id": "d3_4", "time": "14:00", "end": "14:45", "title": "짐 회수 → 호쿠렌빌딩 앞 노상 27번 승강장", "cat": "교통", "status": "주의", "lat": 43.0663, "lng": 141.3534, "short_name": "27번 승강장", "img": "https://www.jotetsu.co.jp/bus/c5la7q00000001tl-img/tsvevj00000000om.jpg", "desc": "14:00~14:20 마이스테이스 짐 회수 후 호쿠렌빌딩 앞 노상 27번 승강장 이동 (도보 5~7분 · 14:45까지 대기).", "transit": "도보 6분", "cost": "¥0", "tip": "⚠ 구 삿포로역 버스터미널 아님! 호쿠렌빌딩(북4조서1) 앞 노상 27번 승강장입니다."}, {"id": "d3_5", "time": "15:00", "end": "15:56", "title": "갓파라이너 직행버스 (삿포로 → 조잔케이)", "cat": "교통", "status": "예약 완료", "lat": 42.9682, "lng": 141.1645, "short_name": "유노마치", "img": "https://www.jotetsu.co.jp/bus/c5la7q00000001tl-img/tsvevj00000000om.jpg", "desc": "15:00 출발 → 15:56 定山渓湯の町(유노마치) 정류장 하차 (56분 · 네트할인 ¥1,460 사전결제 완료).", "transit": "버스 56분 · ¥1,460", "cost": "¥1,460 사전결제", "tip": "하나모미지 무료 송영버스는 12/16·17 운휴 확정. 환불 마감 12/16 13:00."}, {"id": "d3_6", "time": "16:00", "end": "17:25", "title": "조잔케이 온천 하나모미지 체크인 & 산책", "cat": "숙소", "status": "결제 완료", "lat": 42.9672, "lng": 141.1636, "short_name": "하나모미지", "img": "https://jozankei.jp/wp-content/uploads/2022/01/h-exterior01-hp-800x534.jpg", "desc": "유노마치 정류장 도보 1~2분. 체크인 후 대욕장 온천 & 눈 내리는 온천마을 설경 산책.", "transit": "도보 2분", "cost": "¥23,750 결제완료 + 세금 ¥550", "tip": "숙박비 결제 완료! 현장에서는 숙박세 ¥400 + 입탕세 ¥150 + 전세탕 ¥2,200만 정산."}, {"id": "d3_7", "time": "17:30", "end": "19:15", "title": "전통 가이세키 석식", "cat": "식사", "status": "숙박포함", "lat": 42.9672, "lng": 141.1636, "short_name": "가이세키", "img": "https://shikanoyu.co.jp/common/img/hana/jpg/meal/main.jpg", "desc": "홋카이도 제철 식재료 가이세키 석식 (예약 희망사항 17:30 이른 석식 기재 · 최종 시간 체크인 시 확인).", "transit": "관내 이동", "cost": "숙박 포함", "tip": "식사 후 19:45 전세탕 전까지 가볍게 소화 및 관내 구경."}, {"id": "d3_8", "time": "19:45", "end": "20:45", "title": "프라이빗 전세탕 '가쿠유(閣湯)' 60분", "cat": "온천", "status": "예약 완료", "lat": 42.9672, "lng": 141.1636, "short_name": "전세탕 가쿠유", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/%E5%AE%9A%E5%B1%B1%E6%B8%93%E9%9B%AA%E7%81%AF%E8%B7%AF2013%EF%BC%88Jozankei_snow_light_path_2013%EF%BC%89_-_panoramio.jpg/1280px-%E5%AE%9A%E5%B1%B1%E6%B8%93%E9%9B%AA%E7%81%AF%E8%B7%AF2013%EF%BC%88Jozankei_snow_light_path_2013%EF%BC%89_-_panoramio.jpg", "desc": "하나모미지 2층 단독 전세탕 60분 (19:45~20:45 확정 · ¥2,200 룸차지 후 퇴실 정산).", "transit": "관내 2층", "cost": "¥2,200 현장정산", "tip": "전세탕 마무리 후 모미지유·객실 휴식 및 22:30 취침."}]}, {"day": 4, "date": "2026-12-17", "label": "4일차 · 12/17 (목)", "short": "4일 (12/17)", "title": "온천에서 오타루 설경 & 삿포로 마지막 밤", "color": "#8B5CF6", "pastel": "#F3E8FF", "hotel": "KOKO 호텔 삿포로 에키마에 (1박)", "summary": "아침 온천 → 갓파라이너 09:54 → KOKO 짐보관 → [A안] 오타루 당일치기 OR [B안] 시내+모이와야마 → 일루미네이션·돈키호테", "gmaps_url": "https://www.google.com/maps/dir/Jozankei+Onsen+Hanamomiji/KOKO+HOTEL+Sapporo+Ekimae/Otaru+Station/Sakaimachi+Street+Otaru/Otaru+Canal/Sapporo+Clock+Tower/Odori+Park+Sapporo/MEGA+Don+Quijote+Sapporo+Tanukikoji", "gmaps_url_b": "https://www.google.com/maps/dir/Jozankei+Onsen+Hanamomiji/KOKO+HOTEL+Sapporo+Ekimae/JR+Sapporo+Station/Mt+Moiwa+Ropeway/Tanukikoji+Shopping+Street/Sapporo+Clock+Tower", "has_ab": true, "stops": [{"id": "d4_1", "time": "07:30", "end": "09:30", "title": "료칸 조식 뷔페 · 아침 온천 · 체크아웃", "cat": "온천", "status": "숙박포함", "lat": 42.9672, "lng": 141.1636, "short_name": "하나모미지", "img": "https://jozankei.jp/wp-content/uploads/2022/01/h-exterior01-hp-800x534.jpg", "desc": "07:30 조식 뷔페 → 08:40 아침 온천 → 09:30 체크아웃 (현장 추가분 전세탕 ¥2,200 + 숙박/입탕세 ¥550 정산).", "transit": "관내", "cost": "현장 추가분 정산", "tip": "숙박비 ¥23,750은 이미 결제 완료 상태."}, {"id": "d4_2", "time": "09:54", "end": "11:03", "title": "갓파라이너 귀환 (유노마치 → 삿포로역)", "cat": "교통", "status": "예약 완료", "lat": 43.0686, "lng": 141.3508, "short_name": "삿포로역", "img": "https://www.jotetsu.co.jp/bus/c5la7q00000001tl-img/tsvevj00000000om.jpg", "desc": "定山渓湯の町 09:54 승차 (차고앞 09:45 출발) → 삿포로역 11:03 도착 (69분 · ¥1,460 사전결제 완료).", "transit": "버스 69분 · ¥1,460", "cost": "¥1,460 사전결제", "tip": "오타루행 JR 11:30 편과 가장 잘 맞는 황금 시간표."}, {"id": "d4_3", "time": "11:05", "end": "11:20", "title": "KOKO 호텔 삿포로 에키마에 짐 보관", "cat": "숙소", "status": "결제 완료", "lat": 43.0642, "lng": 141.3519, "short_name": "KOKO 호텔", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y2/Y315852/Y315852074.jpg", "desc": "지하보도 8번 출구 도보 1분. 체크인(15:00 이후) 전 캐리어 보관 후 바로 출발.", "transit": "도보 5분", "cost": "¥8,378 결제완료 + 숙박세 ¥300", "tip": "2인 예약·1인 투숙 문제없음 확인. 숙박세 ¥300 현장 결제."}, {"id": "d4_4", "time": "11:30", "end": "12:05", "title": "[A안] JR 특별쾌속 에어포트 53호 → 오타루역", "cat": "교통", "status": "현장결제", "lat": 43.1977, "lng": 140.9938, "short_name": "오타루역", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Otaru_Station_20220626.jpg/1280px-Otaru_Station_20220626.jpg", "plan": "A", "desc": "삿포로역 11:30 → 오타루역 12:05 (35분 · ¥800). 대안: 11:00 쾌속 47호.", "transit": "JR 35분 · ¥800", "cost": "¥800", "tip": "진행 방향 오른쪽 창가 좌석에 앉으면 겨울 바다가 한눈에 보입니다!"}, {"id": "d4_5", "time": "12:30", "end": "13:50", "title": "[A안] 오타루 점심 (삼각시장 카이센동 등 · 미정)", "cat": "식사", "status": "미정", "lat": 43.1984, "lng": 140.9927, "short_name": "삼각시장", "img": "https://image.raku-uru.jp/01/21728/1382/shop_img_1655368419328.jpg", "plan": "A", "desc": "후보: 아지도코로 타케다 / 吉(목 11:00~18:00) / 삼각시장 다키나미식당 / 쿠키젠(목 영업).", "transit": "도보 3분", "cost": "¥2,000~4,000", "tip": "⚠ 카이센닌은 목요일 정기휴무로 불가! 식당 예약 0건."}, {"id": "d4_6", "time": "14:00", "end": "16:10", "title": "[A안] 사카이마치도리 (르타오·오르골당·기타이치홀)", "cat": "관광", "status": "확정", "lat": 43.1905, "lng": 141.0078, "short_name": "사카이마치도리", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Otaru_Music_Box_Museum_2014.jpg/1280px-Otaru_Music_Box_Museum_2014.jpg", "plan": "A", "desc": "오타루 오르골당 본당 · 르타오 본점(더블 프로마쥬) · 기타이치홀 석유램프 카페 산책.", "transit": "도보 15분", "cost": "¥2,000~3,500", "tip": "르타오 18:00 마감. 눈길 미끄러움 주의하며 실내 상점과 번갈아 체류."}, {"id": "d4_7", "time": "16:20", "end": "17:30", "title": "[A안] 오타루 운하 설경 야경 & 가스등", "cat": "야경", "status": "확정", "lat": 43.1995, "lng": 141.0017, "short_name": "오타루 운하", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg/960px-%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg", "plan": "A", "desc": "일몰 16:10경! 매직아워(16:20~17:00)에 켜지는 가스등과 눈 덮인 창고군 야경 감상.", "transit": "도보 10분", "cost": "¥0", "tip": "⚠ 마사즈시 17:00 저녁 예약은 18:00 복귀 열차와 충돌하므로 불가!"}, {"id": "d4_8", "time": "18:00", "end": "18:35", "title": "[A안] JR 쾌속 에어포트 160호 → 삿포로역 복귀", "cat": "교통", "status": "현장결제", "lat": 43.0686, "lng": 141.3508, "short_name": "삿포로역 복귀", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/JR_Sapporo_Sta03n3200.jpg/1280px-JR_Sapporo_Sta03n3200.jpg", "plan": "A", "desc": "오타루역 18:00 출발 → 삿포로역 18:35 도착 (35분 · ¥800). 19:00 KOKO 체크인.", "transit": "JR 35분 · ¥800", "cost": "¥800", "tip": "KOKO 체크인 후 가벼운 차림으로 삿포로 마지막 밤 투어!"}, {"id": "d4_9", "time": "19:30", "end": "21:30", "title": "시계탑 → 화이트 일루미네이션 → 뮌헨 마켓 → 돈키호테", "cat": "야경", "status": "확정", "lat": 43.0597, "lng": 141.3522, "short_name": "오도리·돈키", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/%E3%83%9F%E3%83%A5%E3%83%B3%E3%83%98%E3%83%B3%E3%83%BB%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%9E%E3%82%B9%E5%B8%82_in_Sapporo%EF%BC%88Munich_Christmas_in_Sapporo_City%EF%BC%89_-_panoramio.jpg/1280px-%E3%83%9F%E3%83%A5%E3%83%B3%E3%83%98%E3%83%B3%E3%83%BB%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%9E%E3%82%B9%E5%B8%82_in_Sapporo%EF%BC%88Munich_Christmas_in_Sapporo_City%EF%BC%89_-_panoramio.jpg", "desc": "삿포로 시계탑 외관 → 오도리 공원 화이트 일루미네이션(22:00) → 뮌헨 크리스마스 마켓(21:00 마감·LO 20:45) → MEGA 돈키호테 타누키코지 쇼핑 (저녁 미정).", "transit": "도보 순환", "cost": "저녁 + 쇼핑", "tip": "뮌헨 마켓 컵 보증금은 반납 시 환급. 돈키호테 24시간·타누키코지 드럭스토어와 함께 구매리스트 일괄 처리!"}], "plan_b_stops": [{"id": "d4b_1", "time": "12:00", "end": "13:15", "title": "[B안] 네무로 하나마루 회전초밥 (스텔라 6F)", "cat": "식사", "status": "대안", "lat": 43.0685, "lng": 141.3515, "short_name": "하나마루", "img": "https://www.sushi-hanamaru.com/img/index/ogp.jpg", "desc": "오타루 대신 시내 여유 코스. 삿포로역 스텔라플레이스 6F 인기 회전초밥.", "transit": "도보 5분", "cost": "¥2,500~3,500", "tip": "번호표 1~2시간 대기 잦음, 도착 즉시 발권."}, {"id": "d4b_2", "time": "13:20", "end": "15:00", "title": "[B안] 다누키코지 아케이드 · 다이마루 쇼핑", "cat": "쇼핑", "status": "대안", "lat": 43.057, "lng": 141.3516, "short_name": "다누키코지", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Tanukikoji_Shopping_Arcade_-_Jul_21%2C_2023.jpg/960px-Tanukikoji_Shopping_Arcade_-_Jul_21%2C_2023.jpg", "desc": "지붕 있는 아케이드에서 눈·바람 피해 드럭스토어·기념품 쇼핑.", "transit": "도보 10분", "cost": "자유 쇼핑", "tip": "폭설이나 피로도 높을 때 최고의 선택."}, {"id": "d4b_3", "time": "15:10", "end": "17:40", "title": "[B안] 모이와야마 로프웨이 & 3대 야경", "cat": "야경", "status": "변동 가능", "lat": 43.0226, "lng": 141.3224, "short_name": "모이와야마", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703a.jpg/960px-City_nightscape_of_Sapporo_from_Mt._Moiwa_20260703a.jpg", "desc": "해발 531m 삿포로 파노라마 야경. 일몰 16:10경 · 도시 불빛 17:00부터 (왕복 약 ¥2,100 · 변동 가능).", "transit": "노면전차 35분", "cost": "약 ¥2,100", "tip": "강풍·폭설 시 운휴 가능 — 당일 운행 여부 필수 확인."}, {"id": "d4b_4", "time": "18:20", "end": "21:35", "title": "[B안] 스프카레 → 돈키호테 → KOKO · 시계탑 야경", "cat": "식사", "status": "대안", "lat": 43.0626, "lng": 141.3536, "short_name": "시계탑·돈키", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/20200119_Sapporo_Clock_Tower.jpg/1280px-20200119_Sapporo_Clock_Tower.jpg", "desc": "저녁 스프카레(스아게/GARAKU) 후 타누키코지 돈키호테 쇼핑 → KOKO 체크인 → 시계탑 야경.", "transit": "도보", "cost": "¥1,500~2,000", "tip": "오도리 일루미네이션·뮌헨 마켓도 동선에 함께 묶기 좋습니다."}]}, {"day": 5, "date": "2026-12-18", "label": "5일차 · 12/18 (금)", "short": "5일 (12/18)", "title": "면세 세관 확인하고 신치토세에서 청주로", "color": "#10B981", "pastel": "#D1FAE5", "hotel": "귀국 (음성 집 복귀)", "summary": "11:30 출발 역산: 07:30 체크아웃 → 08:02 JR 특별쾌속 → 08:50 세관 면세 확인 → 09:10 수하물 위탁 → 09:50 라멘도장 → 11:30 RF351", "gmaps_url": "https://www.google.com/maps/dir/KOKO+HOTEL+Sapporo+Ekimae/Sapporo+Station/New+Chitose+Airport", "stops": [{"id": "d5_1", "time": "07:30", "end": "07:55", "title": "KOKO 호텔 체크아웃 → 삿포로역 이동", "cat": "숙소", "status": "확정", "lat": 43.0642, "lng": 141.3519, "short_name": "KOKO 호텔", "img": "https://cdn.jalan.jp/jalan/images/pict2L/Y2/Y315852/Y315852074.jpg", "desc": "07:00 기상·짐 정리(위탁 15kg 확인) → 07:30 체크아웃 후 지하보도로 삿포로역 도보 3~5분.", "transit": "도보 4분", "cost": "¥0", "tip": "면세 구매 물품은 세관 확인 전 수하물로 부치지 말고 꺼내기 쉽게 정리!"}, {"id": "d5_2", "time": "08:02", "end": "08:37", "title": "JR 특별쾌속 에어포트 30호 → 신치토세공항", "cat": "교통", "status": "현장결제", "lat": 42.7875, "lng": 141.6813, "short_name": "신치토세역", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/New_CHITOSE_Airport_terminal.jpg/960px-New_CHITOSE_Airport_terminal.jpg", "desc": "08:02 삿포로역 출발 → 08:37 신치토세공항 도착 (35분 · ¥1,230). 폭설 지연 대비 한 편 앞 열차 확보.", "transit": "JR 35분 · ¥1,230", "cost": "¥1,230", "tip": "⚠ 08:00 열차 없음! 08:02 특별쾌속(다음 편 08:08 쾌속)이 첫 편입니다."}, {"id": "d5_3", "time": "08:50", "end": "09:10", "title": "🚨 신치토세공항 세관 면세 확인 (위탁 전 필수)", "cat": "필수", "status": "주의", "lat": 42.786, "lng": 141.681, "short_name": "국제선 세관", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/New_CHITOSE_Airport_terminal.jpg/960px-New_CHITOSE_Airport_terminal.jpg", "desc": "2026-11-01 면세 사후환급 대응: 공항 Wi-Fi(Customs_WiFi_For_TaxRefund / PW: jcustoms) → VJW 면세 수속 → 초록색 Completed 확인.", "transit": "국제선 이동", "cost": "소비세 환급", "tip": "⚠ 반드시 '세관 확인 → 수하물 위탁' 순서! 위탁 후에는 면세 환급 불가."}, {"id": "d5_4", "time": "09:10", "end": "09:45", "title": "에어로케이 RF351 체크인 & 수하물 위탁", "cat": "항공", "status": "결제 완료", "lat": 42.785, "lng": 141.6805, "short_name": "RF351 카운터", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/New_CHITOSE_Airport_terminal.jpg/960px-New_CHITOSE_Airport_terminal.jpg", "desc": "국제선 카운터 탑승수속 및 위탁수하물(15kg) 위탁.", "transit": "국제선 카운터", "cost": "사전결제", "tip": "액체류·보조배터리 기내/위탁 규정 최종 확인."}, {"id": "d5_5", "time": "09:50", "end": "10:30", "title": "공항 아침: 홋카이도 라멘도장 (에비소바 이치겐)", "cat": "식사", "status": "확정", "lat": 42.7872, "lng": 141.6818, "short_name": "라멘도장", "img": "https://www.hokkaido-airports.com/ja/new-chitose/spend/assets_c/2026/06/tmb-user146-thumb-728x409-12796.jpg", "desc": "에비소바 이치겐(09:00 오픈 · 새우 미소라멘) 등 공항 아침 식사 (귀국일 공항 아침으로 확정).", "transit": "연결통로 7분", "cost": "¥1,200~1,800", "tip": "09:50 방문이면 점심 피크 전이라 대기 짧음."}, {"id": "d5_6", "time": "10:30", "end": "10:50", "title": "신치토세 면세점 & 홋카이도 기념품 쇼핑", "cat": "쇼핑", "status": "현장", "lat": 42.7855, "lng": 141.6808, "short_name": "공항 면세점", "img": "https://shop.ishiya.co.jp/cdn/shop/files/20002000_12_1600x.jpg?v=1794120390", "desc": "시로이코이비토, 로이즈 생초콜릿(보냉백), 르타오, 롯카테이 마지막 구매.", "transit": "공항 내", "cost": "¥5,000~15,000", "tip": "로이즈 생초콜릿은 출국 심사 후 면세점에서 사면 기내 반입 및 보냉 편리!"}, {"id": "d5_7", "time": "10:50", "end": "11:30", "title": "보안검색 · 출국심사 · RF351 탑승 (11:30→14:45)", "cat": "항공", "status": "결제 완료", "lat": 42.7752, "lng": 141.6925, "short_name": "출국 게이트", "img": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Cheongju_airport_20090404.jpg", "desc": "11:30 신치토세 출발 → 14:45 청주공항 도착 (3시간 15분) → 청주공항역 열차로 음성 귀가.", "transit": "항공 3시간 15분", "cost": "사전결제", "tip": "육류·유가공품 한국 반입 검역 주의. 귀가 열차 시각은 도착 후 현장 확인."}]}];
+const SHOP = [{"id": 101, "store": "brand", "store_label": "유니클로 도큐점", "name_ko": "유니클로 심리스 다운 파카 (E478577)", "name_ja": "シームレスダウンパーカ", "price_yen": 12900, "price_note": "약 ¥12,900 (면세 시 약 10% 환급)", "cheapest": "일본 유니클로 (한국 대비 약 3~4만원 저렴)", "where": "유니클로 도큐백화점 삿포로점 7F (12/14 18:00 방문 · 20:00 마감)", "review": "바람을 막아주는 무봉제 구조로 삿포로 겨울 방한용 1순위. 재고 없으면 한국 구매 검토.", "img": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/478577/item/goods_34_478577_3x4.jpg?width=600", "tag": "1일차 필수"}, {"id": 102, "store": "brand", "store_label": "몽벨 아카렌가", "name_ko": "몽벨 아웃도어·경량 패딩·방한용품", "name_ja": "モンベル 札幌赤れんがテラス店", "price_yen": 15000, "price_note": "품목별 상이 (한국가 대비 30~40% 저렴)", "cheapest": "몽벨 삿포로 아카렌가 테라스점 (B1F·1F · 10:00~21:00)", "where": "12/15 저녁 오도리 하차 후 또는 12/16 오전 삿포로역 쇼핑 동선", "review": "삿포로역·오도리 도보권 1순위 매장. 12/15~17 정상 영업(휴업 1/1만). 면세는 삿포로 팩토리점도 가능.", "img": "https://store.montbell.jp/search/detail_img/678522/guide/top_left_1.jpg", "tag": "2~3일차 추천"}, {"id": 103, "store": "brand", "store_label": "신치토세 면세점", "name_ko": "시로이코이비토 12매입 (화이트)", "name_ja": "白い恋人 12枚入", "price_yen": 1144, "price_note": "¥1,144 (세금포함 · 면세점 ¥1,059 수준)", "cheapest": "신치토세공항 국제선 출국 후 면세점 (소비세 8% 면제)", "where": "12/18 10:30 신치토세공항 국제선 면세점 (시내보다 면세점이 저렴·짐 부담 없음)", "review": "홋카이도 부동의 1위 선물. 바삭한 랑그드샤와 진한 화이트 초콜릿 조합.", "img": "https://shop.ishiya.co.jp/cdn/shop/files/20002000_12_1600x.jpg?v=1794120390", "tag": "5일차 면세"}, {"id": 104, "store": "brand", "store_label": "신치토세 면세점", "name_ko": "로이즈 생초콜릿 오레 (20입)", "name_ja": "ロイズ 生チョコレート[オーレ]", "price_yen": 1215, "price_note": "¥1,215 (면세 시 약 ¥1,125 · 보냉백 별도 ¥100)", "cheapest": "신치토세공항 국제선 출국 후 면세점 (보냉시간 최적화)", "where": "12/18 10:30 신치토세공항 국제선 면세점", "review": "입에서 사르르 녹는 생초콜릿. 출국 심사 후 구매하면 기내 반입 가능하고 녹을 걱정 최소화.", "img": "https://www.royce.com/images/goods/2054_1s.jpg", "tag": "5일차 면세"}, {"id": 105, "store": "brand", "store_label": "르타오 본점/공항", "name_ko": "르타오 더블 프로마쥬 치즈케이크", "name_ja": "ルタオ ドゥーブルフロマージュ", "price_yen": 2160, "price_note": "약 ¥2,160 (면세점 동일·보냉팩 가능)", "cheapest": "오타루 본점 카페 시식 후 신치토세공항에서 포장 구매", "where": "12/17 오타루 르타오 본점(현장 시식) / 12/18 신치토세공항", "review": "베이크드 치즈와 마스카포네 레어치즈 2층 구조. 오타루 본점 2층 카페에서 신선하게 먹는 게 최고.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Patisserie_Letao.jpg/1280px-Patisserie_Letao.jpg", "tag": "4~5일차"}, {"id": 1, "store": "cvs", "store_label": "패밀리마트", "name_ko": "패밀리마트 × 류지 페퍼 참치마요 오니기리", "name_ja": "リュウジ監修 ペッパーツナマヨおむすび", "price_yen": 198, "price_note": "¥198 (세금포함)", "cheapest": "패밀리마트 단독 판매 (전 지점 균일가)", "where": "삿포로역·오도리 인근 패밀리마트 (현지 소비 권장)", "review": "단단하게 지어진 밥에 진한 양념, 매 입마다 후추 알갱이가 톡톡 터지는 참치마요. 데워 먹어도 굿.", "img": "https://staticx.antenna.jp/article_images/36225667_full_591ac10b-e64e-4d80-b504-62f954445739_.jpeg", "tag": "인스타 추천"}, {"id": 2, "store": "cvs", "store_label": "편의점 공통", "name_ko": "모리나가 초코 모나카 점보", "name_ja": "森永 チョコモナカジャンボ", "price_yen": 180, "price_note": "¥180 (슈퍼·돈키호테 ¥110~130대)", "cheapest": "슈퍼마켓·돈키호테가 편의점보다 ¥50 이상 저렴", "where": "세븐·로손·패마 어디서나 (숙소 야식용)", "review": "바삭한 모나카 껍질 안에 바닐라 아이스크림과 두꺼운 판초콜릿이 들어간 국민 아이스크림.", "img": "https://netsuper.r10s.jp/item/beisia/24/4902888323324.jpg?fit=inside|350:350&composite-to=*,*|350:350&background-color=white", "tag": "야식 필수"}, {"id": 5, "store": "cvs", "store_label": "편의점·돈키", "name_ko": "부르봉 페투치네 구미 (이탈리안 그레이프)", "name_ja": "ブルボン フェットチーネグミ", "price_yen": 112, "price_note": "¥112 (세금포함)", "cheapest": "돈키호테·드럭스토어 (¥98~110대)", "where": "편의점·MEGA 돈키호테 타누키코지", "review": "파스타 면처럼 납작하고 쫀득한 식감에 새콤달콤한 포도 맛. 가볍게 쟁이기 좋은 간식.", "img": "https://image.yodobashi.com/product/100/000/001/007/723/289/100000001007723289_10203_001.jpg", "tag": "가성비 간식"}, {"id": 6, "store": "cvs", "store_label": "편의점·돈키", "name_ko": "베이비 스타 라면 스낵 (매운 치킨맛)", "name_ja": "ベビースターラーメン ピリ辛チキン", "price_yen": 131, "price_note": "¥131 (미니팩 ¥42~)", "cheapest": "돈키호테·드럭스토어 대용량 팩", "where": "편의점·돈키호테 (맥주 안주용)", "review": "바삭하고 짭짤매콤한 라면 과자. 삿포로 클래식 맥주와 환상 궁합.", "img": "https://gdiec.itembox.cloud/product/076/000000007694/000000007694-01.jpg?size=l&w=ODAw&t=20240614172525", "tag": "맥주 안주"}, {"id": 7, "store": "cvs", "store_label": "세븐일레븐", "name_ko": "베니하루카 고구마 크림 슈", "name_ja": "紅はるかのさつまいもこ", "price_yen": 218, "price_note": "¥218 (세금포함 · 시즌 한정)", "cheapest": "세븐일레븐 단독 (균일가)", "where": "삿포로역·마이스테이스 인근 세븐일레븐", "review": "보라색 쫄깃한 슈 안에 진하고 달콤한 노란 고구마 크림이 가득. 11~12월 인기 디저트.", "img": "https://www.sej.co.jp/var/rev0/0010/6835/KV.jpg", "tag": "인스타 1위"}, {"id": 13, "store": "cvs", "store_label": "세븐일레븐", "name_ko": "세븐일레븐 슈가 버터 샌드위치 트리", "name_ja": "シュガーバターサンドの木 (セブン限定)", "price_yen": 267, "price_note": "약 ¥267 (원화 약 2,500원 · 3입)", "cheapest": "세븐일레븐 단독 소포장 (백화점 선물용보다 부담 적음)", "where": "세븐일레븐 과자 코너 (품절 잦으니 보이면 바로 구매)", "review": "부녀 시식 리뷰 5점 만점! 바삭한 시리얼 쿠키와 화이트 밀키 초콜릿 조합.", "img": "https://www.sugarbuttertree.jp/common/images/lineup/sand/img_mv_sand_01.png", "tag": "품절주의"}, {"id": 14, "store": "cvs", "store_label": "로손", "name_ko": "로손 모치 푸요 (홋카이도 우유 크림)", "name_ja": "ローソン もちぷよ 北海道産生クリーム入り", "price_yen": 127, "price_note": "¥127 (세금포함 · 로손 공식가)", "cheapest": "로손 단독 디저트 (가성비 최강)", "where": "삿포로 시내 로손 냉장 디저트 코너", "review": "쫀득한 찹쌀 도넛 같은 식감 안에 홋카이도 우유 크림이 듬뿍. 가성비 최고 편의점 디저트.", "img": "https://www.lawson.co.jp/recommend/original/detail/img/l814211.png", "tag": "5점 만점"}, {"id": 16, "store": "cvs", "store_label": "편의점 공통", "name_ko": "메이지 오이시이 규뉴 (맛있는 우유)", "name_ja": "明治おいしい牛乳", "price_yen": 160, "price_note": "소팩 약 ¥160 / 900ml ¥323", "cheapest": "슈퍼마켓·드럭스토어 음료 코너 (¥280~300)", "where": "세븐·로손·패마 (숙소 아침·디저트와 함께)", "review": "비린 맛 없이 진하고 고소한 일본 대표 우유. 홋카이도 한정 유제품과 함께 마시기 최고.", "img": "https://stprodaeontohokuprem.blob.core.windows.net/netsuper-item/ItemImage/4902705126558.jpg", "tag": "현지 필수"}, {"id": 17, "store": "cvs", "store_label": "편의점 공통", "name_ko": "롯데 유키미 다이후쿠 (프리미엄 딸기)", "name_ja": "ロッテ 雪見だいふく", "price_yen": 172, "price_note": "약 ¥172~220", "cheapest": "슈퍼·돈키호테 냉동 코너", "where": "세븐·로손·패마 아이스크림 코너", "review": "얇고 쫄깃한 모치 껍질 안에 바닐라 아이스크림과 상큼한 딸기잼이 들어간 겨울 찰떡 아이스.", "img": "https://foodsfridge.jp/cdn/shop/files/769108448_01_1.jpg?v=1740964863", "tag": "겨울 간식"}, {"id": 18, "store": "cvs", "store_label": "패밀리마트", "name_ko": "패밀리마트 패미치키", "name_ja": "ファミチキ", "price_yen": 248, "price_note": "¥248 (세금포함 · 공식가)", "cheapest": "패밀리마트 단독 판매 (균일가)", "where": "패밀리마트 계산대 옆 핫스낵 코너 (현지 소비 필수 · 육류 반입 금지)", "review": "육즙 가득하고 바삭한 뼈 없는 치킨. 삿포로 추운 밤 야식으로 최고!", "img": "https://www.family.co.jp/content/dam/family/bnr/bn_1200_370/famichiki_1200_370.jpg", "tag": "현지 소비"}, {"id": 19, "store": "drug", "store_label": "츠루하·드럭스토어", "name_ko": "큐렐 세라마이드 입욕제 (420ml)", "name_ja": "キュレル 入浴剤 本体 420mL", "price_yen": 858, "price_note": "¥858 (츠루하) / ¥969 (빅카메라)", "cheapest": "츠루하드럭·선드러그 (¥858 · 쿠폰+면세 시 ¥730대)", "where": "12/16 삿포로역 또는 12/17 타누키코지 츠루하드럭·사츠도라", "review": "물을 우윳빛으로 바꾸는 세라마이드 보습 입욕제. 겨울철 건조하고 민감한 피부에 강력 추천.", "img": "https://shop.tsuruha.co.jp/media/catalog/product/10004680.jpg?quality=80&bg-color=255,255,255&fit=bounds&height=700&width=700&canvas=700:700", "tag": "겨울 보습"}, {"id": 20, "store": "drug", "store_label": "다이코쿠·드럭스토어", "name_ko": "신 비오페르민 S 플러스 (550정)", "name_ja": "新ビオフェルミンSプラス錠 550錠", "price_yen": 2576, "price_note": "¥2,576~2,980 (용량별 상이)", "cheapest": "다이코쿠드럭 · 츠루하드럭 (돈키호테보다 보통 ¥300~500 저렴)", "where": "12/17 타누키코지 다이코쿠드럭 / 츠루하드럭", "review": "소장과 대장을 함께 케어하는 일본 국민 유산균 정제. 온 가족 장 건강 선물용 1순위.", "img": "https://item-shopping.c.yimg.jp/i/f/fortress_4987306054967-2", "tag": "최저가 체크"}, {"id": 21, "store": "drug", "store_label": "다이코쿠·드럭스토어", "name_ko": "타이쇼 한방 위장약 (48포 / 60정)", "name_ja": "大正漢方胃腸薬", "price_yen": 877, "price_note": "60정 ¥877 / 48포 ¥1,200~1,500대", "cheapest": "다이코쿠드럭 · 웰시아/츠루하 (의약품은 드럭스토어가 최저가)", "where": "12/17 타누키코지 다이코쿠드럭 / 사츠도라", "review": "위 쓰림·소화불량 등 12가지 증상에 효과적인 인기 소화제. 가루(미립)·정제 중 선택.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987306009783.jpg", "tag": "상비약"}, {"id": 24, "store": "drug", "store_label": "드럭스토어", "name_ko": "로토 멘소래담 아크네스 약용 크림", "name_ja": "メンソレータム アクネス 薬用クリーム", "price_yen": 660, "price_note": "¥525~660 (세금포함)", "cheapest": "선드러그 · 다이코쿠드럭 (¥520~600대)", "where": "12/17 타누키코지 선드러그·츠루하", "review": "여드름·트러블 진정용 약용 라인. 가성비 뛰어나 쟁여두는 한국인 단골템.", "img": "https://jp.rohto.com/-/media/com/acnes/cream-wash/img_199785_02.jpg?sc_lang=ja-jp", "tag": "트러블 케어"}, {"id": 25, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "비오레 UV 아쿠아리치 워터리 에센스 (70g)", "name_ja": "ビオレUV アクアリッチ ウォータリーエッセンス", "price_yen": 968, "price_note": "¥968~1,188 (세금포함)", "cheapest": "돈키호테 특가 또는 다이코쿠드럭 (¥880~968)", "where": "12/17 타누키코지 드럭스토어·MEGA 돈키호테", "review": "백탁 없이 수분크림처럼 촉촉하게 발리는 일본 1위 선크림. 삿포로 눈 반사 자외선 차단에도 필수.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4901301447647.jpg", "tag": "국민 선크림"}, {"id": 26, "store": "drug", "store_label": "다이코쿠·드럭스토어", "name_ko": "파브론 골드 A 미립 감기약 (44포)", "name_ja": "パブロンゴールドA 微粒 44包", "price_yen": 1280, "price_note": "¥1,180~1,480 (매장별 편차 큼)", "cheapest": "다이코쿠드럭 · 선드러그 (¥1,180~1,280대, 돈키보다 저렴)", "where": "12/17 타누키코지 다이코쿠드럭 (가격 비교 필수!)", "review": "초기 감기 몸살에 직효로 유명한 일본 국민 감기약. (1인 구매 수량 제한 있을 수 있음)", "img": "https://img1.kakaku.k-img.com/images/smartphone/icv/l_K0000542545.jpg", "tag": "최저가 편차 큼"}, {"id": 27, "store": "drug", "store_label": "츠루하·드럭스토어", "name_ko": "큐렐 윤침 보습 유액 (120ml)", "name_ja": "キュレル 潤浸保湿 乳液 120ml", "price_yen": 1881, "price_note": "¥1,881~2,090 (공식가 ¥2,090)", "cheapest": "선드러그 · 츠루하드럭 (면세+5~7% 쿠폰 적용 시 ¥1,600대)", "where": "12/16 삿포로역 또는 12/17 타누키코지 드럭스토어", "review": "민감성·건성 피부용 순한 세라마이드 로션. 한국 올리브영 대비 훨씬 저렴.", "img": "https://www.kao-kirei.com/content/dam/sites/kao/www-kao-kirei-com/jp/ja/item/kbb/curel/25341898/GG01.jpg", "tag": "한국대비 저렴"}, {"id": 28, "store": "drug", "store_label": "드럭스토어", "name_ko": "수이사이 뷰티클리어 효소 클렌징 파우더 (32개)", "name_ja": "スイサイ ビューティクリア パウダーウォッシュN", "price_yen": 1980, "price_note": "15개 ¥990 / 32개 약 ¥1,980", "cheapest": "츠루하·사츠도라·돈키호테 가격 유사 (쿠폰 할인처 유리)", "where": "12/17 타누키코지 드럭스토어", "review": "1회용 캡슐 효소 세안제. 모공·블랙헤드 각질 제거에 탁월하고 여행용으로 휴대성 최고.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4973167823859.jpg", "tag": "모공 케어"}, {"id": 29, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "앤드허니 딥 모이스트 헤어 오일 3.0 (100ml)", "name_ja": "&honey ディープモイスト ヘアオイル3.0", "price_yen": 1595, "price_note": "¥1,595 (정가 균일 · 면세로 할인)", "cheapest": "정가 판매 품목 → 면세(10%)+쿠폰(5~7%) 되는 츠루하·돈키호테", "where": "12/17 타누키코지 츠루하드럭·MEGA 돈키호테", "review": "수분 함량 14% 꿀 보습 헤어오일. 은은한 허니 향과 윤기 부여로 한국인 인기 폭발.", "img": "https://www.e-welcia.com/html/upload/save_image/gazo89/4589546890796.jpg", "tag": "정가+쿠폰"}, {"id": 30, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "히로인메이크 어드밴스드 필름 마스카라", "name_ja": "ヒロインメイク ロング&カールマスカラ アドバンストフィルム", "price_yen": 1320, "price_note": "¥1,320 (정가 · 면세+쿠폰 추천)", "cheapest": "돈키호테·드럭스토어 정가 동일 (쿠폰+면세 묶음 구매 유리)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "번짐 없이 하루 종일 컬링 유지되면서 미온수+세안제로 깔끔하게 지워지는 국민 마스카라.", "img": "https://www.isehan.co.jp/heroine/wp-content/uploads/2025/02/AFmascara_slide_61_01.png", "tag": "인생 마스카라"}, {"id": 31, "store": "drug", "store_label": "드럭스토어", "name_ko": "고바야시 란제리 전용 세제 (120ml)", "name_ja": "小林製薬 サラサーティ ランジェリー用洗剤", "price_yen": 437, "price_note": "¥437~515 (세금포함)", "cheapest": "선드러그·다이코쿠드럭 (¥398~437)", "where": "12/17 타누키코지 드럭스토어", "review": "11년차 승무원 추천템! 속옷·얼룩을 찬물에 담가두기만 해도 깔끔하게 지워주는 세탁 비누.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987072066447.jpg", "tag": "승무원 추천"}, {"id": 32, "store": "drug", "store_label": "츠루하·드럭스토어", "name_ko": "라이온 Ban 땀블록 롤온/스프레이", "name_ja": "ライオン Ban 汗ブロック プレミアム", "price_yen": 598, "price_note": "¥598 (츠루하) ~ ¥877", "cheapest": "츠루하드럭 (¥598 특가 잦음)", "where": "12/17 타누키코지 츠루하드럭", "review": "땀·냄새 억제력이 뛰어난 데오도란트. 무향 타입이 가장 인기.", "img": "https://shop.tsuruha.co.jp/media/catalog/product/1/0/10135428.jpg?quality=80&bg-color=255,255,255&fit=bounds&height=700&width=700&canvas=700:700", "tag": "생활필수"}, {"id": 33, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "에비스 프리미엄 케어 6열 칫솔 (#61)", "name_ja": "エビス プレミアムケアハブラシ 6列レギュラー", "price_yen": 328, "price_note": "¥328~394 (세금포함)", "cheapest": "돈키호테·선드러그 (¥298~330대)", "where": "12/17 타누키코지 드럭스토어·MEGA 돈키호테", "review": "넓은 6열 초극세모 헤드로 한 번만 닦아도 개운한 일본 유명 칫솔. 가벼워서 선물용 굿.", "img": "https://image.yodobashi.com/product/100/000/001/008/090/254/100000001008090254_10203_004.jpg", "tag": "선물 추천"}, {"id": 34, "store": "drug", "store_label": "스기·드럭스토어", "name_ko": "고바야시 브레스케어 민트 (50립)", "name_ja": "小林製薬 ブレスケア ミント 50粒", "price_yen": 498, "price_note": "¥498~535 (원문 ¥498)", "cheapest": "스기드럭·다이코쿠드럭 (¥450~498)", "where": "12/17 타누키코지 드럭스토어", "review": "마늘·라멘·야키니쿠 먹은 뒤 물과 삼키면 뱃속에서부터 상쾌해지는 구취 케어 캡슐.", "img": "https://image.yodobashi.com/product/000/000/224/409/914/078/000000224409914078_10203_001.jpg", "tag": "식후 필수"}, {"id": 35, "store": "drug", "store_label": "선드러그", "name_ko": "아트릭스 메디케이티드 핸드크림 (50g)", "name_ja": "アトリックス メディケイティッド クリーム", "price_yen": 404, "price_note": "50g ¥404 / 100g 튜브·자 약 ¥960", "cheapest": "선드러그 · 츠루하드럭 (¥368~404)", "where": "12/17 타누키코지 선드러그 (삿포로 겨울 건조 대비!)", "review": "일본 거주 13년차 추천 겨울 필수템. 튼 손과 건조함에 보습막을 씌워주는 약용 핸드크림.", "img": "https://image.biccamera.com/img/00000001674597_A01.jpg", "tag": "겨울 필수"}, {"id": 36, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "케아나 나데시코 쌀 마스크팩 (10매)", "name_ja": "毛穴撫子 お米のマスク 10枚入", "price_yen": 715, "price_note": "¥715 (공식 정가 균일)", "cheapest": "정가 품목 → 면세+쿠폰 가능한 츠루하·돈키호테", "where": "12/17 타누키코지 츠루하·MEGA 돈키호테", "review": "누적 5억 매 돌파! 100% 일본산 쌀 유래 성분으로 모공을 쫀쫀하고 촉촉하게 정리.", "img": "https://www.ishizawa-lab.co.jp/keana_skincare/images/mask/mv-img.png", "tag": "베스트셀러"}, {"id": 37, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "피노 프리미엄 터치 헤어 마스크 (230g)", "name_ja": "フィーノ プレミアムタッチ 濃厚美容液ヘアマスク", "price_yen": 767, "price_note": "¥767 (드럭 특가 ¥698~767)", "cheapest": "다이코쿠드럭 · 돈키호테 (¥698~767)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "극손상모도 한 번에 찰랑거리게 만드는 가성비 끝판왕 헤어팩. 한국 대비 반값 수준.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4550516493583.jpg", "tag": "한국 반값"}, {"id": 51, "store": "drug", "store_label": "드럭스토어", "name_ko": "멜라노CC 프리미엄 미용액 (20ml)", "name_ja": "メラノCC 薬用しみ集中対策 プレミアム美容液", "price_yen": 1480, "price_note": "약 ¥1,360~1,628", "cheapest": "다이코쿠드럭 · 선드러그 (¥1,360~1,480대)", "where": "12/17 타누키코지 드럭스토어", "review": "순수 비타민C 집중 기미·잡티 케어 세럼. 일반 버전보다 고농축 프리미엄 라인이 인기.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987241168583.jpg", "tag": "미백 1위"}, {"id": 53, "store": "drug", "store_label": "드럭스토어", "name_ko": "이하다 약용 페이스 프로텍트 파우더 (9g)", "name_ja": "イハダ 薬用フェイスプロテクトパウダー", "price_yen": 1980, "price_note": "본품 ¥1,980 / 리필 ¥1,760", "cheapest": "정가 품목 → 츠루하·사츠도라 면세+쿠폰", "where": "12/17 타누키코지 츠루하드럭", "review": "민감 피부용 시세이도 약용 팩트. 자외선·미세먼지·피지를 보송하게 잡아줌.", "img": "https://fitter.cosme.net/media/product/10219/skuimg-d_51992_xl.jpg?target=360x360&size=trimIfLarge", "tag": "민감피부"}, {"id": 54, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "사나 나메라카혼포 링클 아이크림 (화이트/N)", "name_ja": "なめらか本舗 リンクルアイクリーム", "price_yen": 1042, "price_note": "N ¥980~1,042 / 화이트 ¥1,078~1,100", "cheapest": "돈키호테·다이코쿠드럭 (¥980~1,042)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "레티놀+두유 발효액 함유 가성비 눈가 주름 아이크림. 촉촉하고 눈 시림 적음.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4964596485794.jpg", "tag": "가성비 아이크림"}, {"id": 55, "store": "drug", "store_label": "드럭스토어", "name_ko": "DHC 약용 립크림", "name_ja": "DHC 薬用リップクリーム", "price_yen": 635, "price_note": "¥578~770 (매장별 상이)", "cheapest": "다이코쿠드럭 · 돈키호테 (¥550~635)", "where": "12/17 타누키코지 드럭스토어", "review": "올리브 버진 오일 배합 고보습 립밤. 일본 겨울 여행 중 입술 트임 방지용 필수.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4511413302163.jpg", "tag": "보습 립밤"}, {"id": 56, "store": "drug", "store_label": "드럭스토어", "name_ko": "고바야시 한 방울 소취원 (20ml)", "name_ja": "小林製薬 1滴消臭元", "price_yen": 305, "price_note": "¥305~350 (세금포함)", "cheapest": "드럭스토어 특가 (¥280~305)", "where": "12/17 타누키코지 드럭스토어", "review": "화장실 변기에 딱 1~2방울 떨어뜨리면 냄새를 즉각 잡아주는 휴대용 에티켓 탈취제.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987072032619.jpg", "tag": "휴대용 꿀템"}, {"id": 58, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "로토 C큐브 안약 (13ml)", "name_ja": "ロートCキューブ 13mL", "price_yen": 294, "price_note": "¥294~298 (세금포함)", "cheapest": "다이코쿠드럭·돈키호테 (¥268~298)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "소프트·하드 렌즈 착용한 채로 넣을 수 있는 촉촉한 안약. 가성비 최강.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987241123193.jpg", "tag": "렌즈용"}, {"id": 59, "store": "drug", "store_label": "드럭스토어", "name_ko": "V로토 골드40 (20ml) / 액티브 프리미엄 (15ml)", "name_ja": "Vロートゴールド40 / アクティブプレミアム", "price_yen": 657, "price_note": "골드40 ¥657 / 액티브 프리미엄 ¥1,650", "cheapest": "다이코쿠드럭 · 츠루하드럭", "where": "12/17 타누키코지 드럭스토어", "review": "눈 피로·침침함 개선에 탁월한 영양 안약. 부모님 선물용으로는 액티브 프리미엄 인기.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987241195725.jpg", "tag": "눈 피로"}, {"id": 61, "store": "drug", "store_label": "드럭스토어", "name_ko": "다이쇼 구내염 패치 퀵케어 (10매)", "name_ja": "口内炎パッチ大正クイックケア 10枚", "price_yen": 1628, "price_note": "¥1,008~1,628 (규격·매장별 상이)", "cheapest": "다이코쿠드럭 · 선드러그", "where": "12/17 타누키코지 드럭스토어", "review": "입안 염증 부위에 붙이면 통증을 차단하고 빠르게 회복시켜주는 스테로이드 패치.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987306019508.jpg", "tag": "상비약"}, {"id": 62, "store": "drug", "store_label": "드럭스토어", "name_ko": "사론파스 Ae (140매)", "name_ja": "サロンパスAe 140枚", "price_yen": 1518, "price_note": "¥1,188~1,518 (세금포함)", "cheapest": "다이코쿠드럭 (¥1,080~1,280대 특가 잦음)", "where": "12/17 타누키코지 다이코쿠드럭", "review": "어깨·허리 결림에 붙이는 일본 대표 미니 파스. 어르신 선물 1순위.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987188100325.jpg", "tag": "부모님 선물"}, {"id": 63, "store": "drug", "store_label": "드럭스토어", "name_ko": "니치반 케어리브 밴드 (L 16매)", "name_ja": "ニチバン ケアリーヴ Lサイズ 16枚", "price_yen": 481, "price_note": "¥318~481", "cheapest": "드럭스토어 (¥318~450대)", "where": "12/17 타누키코지 드럭스토어", "review": "물 묻어도 잘 안 떨어지고 관절 부위도 편안하게 밀착되는 고품질 방수 밴드.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987167031251.jpg", "tag": "상비약"}, {"id": 64, "store": "drug", "store_label": "츠루하·드럭스토어", "name_ko": "무히패치 A (76매)", "name_ja": "池田模範堂 ムヒパッチA 76枚", "price_yen": 492, "price_note": "¥492 (츠루하) ~ ¥657", "cheapest": "츠루하드럭 (¥492 · 공식가 ¥935 대비 거의 반값!)", "where": "12/17 타누키코지 츠루하드럭", "review": "벌레 물린 가려움에 붙이는 쿨링 패치. 호빵맨 일러스트로 아이들용으로도 인기.", "img": "https://shop.tsuruha.co.jp/media/catalog/product/1/0/10109516.jpg?quality=80&bg-color=255,255,255&fit=bounds&height=700&width=700&canvas=700:700", "tag": "츠루하 초특가"}, {"id": 74, "store": "drug", "store_label": "드럭스토어", "name_ko": "DHC 멀티비타민 / 멀티미네랄 (60일분)", "name_ja": "DHC マルチビタミン 60日分", "price_yen": 734, "price_note": "비타민 ¥537~734 / 미네랄 약 ¥1,000", "cheapest": "다이코쿠드럭 · 선드러그 (¥500~680대)", "where": "12/17 타누키코지 드럭스토어", "review": "하루 1알로 간편하게 챙기는 초가성비 일본 영양제.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4511413404126.jpg", "tag": "가성비 영양제"}, {"id": 80, "store": "drug", "store_label": "다이코쿠·드럭스토어", "name_ko": "이브 퀵 두통약 DX (60정)", "name_ja": "イブクイック頭痛薬DX 60錠", "price_yen": 2368, "price_note": "60정 ¥2,368~2,728 (40정 약 ¥1,500대)", "cheapest": "다이코쿠드럭 (돈키호테보다 ¥300~500 저렴)", "where": "12/17 타누키코지 다이코쿠드럭", "review": "위 보호 성분(산화마그네슘)이 들어있어 속 쓰림 적고 효과가 빠른 두통·생리통약.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987300058855.jpg", "tag": "진통제 1위"}, {"id": 81, "store": "drug", "store_label": "츠루하·드럭스토어", "name_ko": "로키소닌 S 테이프 (21매)", "name_ja": "第一三共 ロキソニンSテープ 21枚", "price_yen": 2728, "price_note": "7매 ¥1,188 / 14매 ¥1,958 / 21매 ¥2,728", "cheapest": "다이코쿠드럭 · 츠루하드럭 (약사/등록판매자 확인 필요)", "where": "12/17 타누키코지 드럭스토어", "review": "소염진통 성분 로키소프로펜이 근육·관절 통증에 직접 침투하는 프리미엄 파스.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987107636973.jpg", "tag": "강력 파스"}, {"id": 82, "store": "drug", "store_label": "다이코쿠·드럭스토어", "name_ko": "아리나민 EX 플러스 (270정)", "name_ja": "アリナミンEXプラス 270錠", "price_yen": 5480, "price_note": "270정 약 ¥5,280~5,980 (매장별 큰 차이)", "cheapest": "다이코쿠드럭 (타 체인 대비 ¥500~1,000 저렴할 때 많음)", "where": "12/17 타누키코지 다이코쿠드럭 (가격 비교 강력 권장)", "review": "눈 피로·어깨 결림·허리 통증에 유명한 활성 비타민B군 피로회복제.", "img": "https://shop.tsuruha.co.jp/media/catalog/product/1/0/10004965_1.jpg?quality=80&bg-color=255,255,255&fit=bounds&height=700&width=700&canvas=700:700", "tag": "피로회복"}, {"id": 83, "store": "drug", "store_label": "드럭스토어", "name_ko": "강력 와카모토 (1000정)", "name_ja": "強力わかもと 1000錠", "price_yen": 2618, "price_note": "1000정 ¥2,380~2,618", "cheapest": "다이코쿠드럭 · 선드러그 (¥2,180~2,480대)", "where": "12/17 타누키코지 드럭스토어", "review": "소화·정장·영양 보급 3중 작용 효모 소화제. 대용량이라 부모님 선물로 인기.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987243114373.jpg", "tag": "위장·정장"}, {"id": 90, "store": "drug", "store_label": "드럭스토어·돈키", "name_ko": "캔메이크 크리미 터치 아이라이너 (1.5mm)", "name_ja": "キャンメイク クリーミータッチライナー", "price_yen": 715, "price_note": "¥715 (정가 균일)", "cheapest": "드럭스토어·돈키호테 정가 동일 (면세 합산 구매)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "부드럽게 녹듯 그려지는 초극세 젤 아이라이너. 번짐 적고 가성비 최고.", "img": "https://www.canmake.com/wp-content/uploads/2025/08/C05_36_col01_img_00.jpg", "tag": "메이크업"}, {"id": 91, "store": "drug", "store_label": "드럭스토어", "name_ko": "이노치노하하 A (840정)", "name_ja": "命の母A 840錠", "price_yen": 4378, "price_note": "840정 ¥3,980~4,378", "cheapest": "다이코쿠드럭 · 선드러그 (¥3,800~4,100대)", "where": "12/17 타누키코지 다이코쿠드럭", "review": "13가지 생약과 비타민 배합 여성 갱년기·혈액순환 개선 영양제. 어머니 선물 베스트.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987072070628.jpg", "tag": "어머니 선물"}, {"id": 38, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "닛신 UFO 야키소바 컵라면", "name_ja": "日清焼そばU.F.O.", "price_yen": 215, "price_note": "돈키 약 ¥178~215 (편의점 ¥267)", "cheapest": "MEGA 돈키호테 타누키코지 (편의점 대비 20~30% 저렴)", "where": "12/17 밤 MEGA 돈키호테 타누키코지 지하 식품 코너", "review": "진한 특제 소스가 중독적인 일본 1위 컵 야키소바. 숙소 야식이나 캐리어 빈 공간 채우기 굿.", "img": "https://image.biccamera.com/img/00000002217847_A01.jpg?sr.dw=600&sr.jqh=60&sr.dh=600&sr.mat=1", "tag": "돈키 특가"}, {"id": 39, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "닛신 돈베이 키츠네 우동", "name_ja": "日清のどん兵衛 きつねうどん", "price_yen": 215, "price_note": "돈키 약 ¥178~215 (편의점 ¥254)", "cheapest": "MEGA 돈키호테 · 대형마트 (홋카이도 한정 '키타노 돈베이' 버전 확인!)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "큼직하고 달짝지근한 통유부가 올라간 우동. 홋카이도 한정 '북쪽의 돈베이(다시마 국물)' 추천!", "img": "https://store.nissin.com/cdn/shop/collections/donbei_x1000.jpg?v=1660452419", "tag": "홋카이도 한정"}, {"id": 40, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "비오레 -3°C 쿨링 시트 (20~30매)", "name_ja": "ビオレ 冷シート", "price_yen": 399, "price_note": "¥399~492 (블로그 B7 ¥399)", "cheapest": "MEGA 돈키호테 (¥399대 특가)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "닦는 즉시 피부 온도를 낮춰주는 쿨링 바디시트. 내년 여름 대비 미리 쟁여두기 좋은 템.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4901301348418.jpg", "tag": "여름 쟁임템"}, {"id": 42, "store": "donki", "store_label": "돈키·드럭스토어", "name_ko": "로토 쿨 40α 안약 (12ml)", "name_ja": "ロートクール40α 12mL", "price_yen": 206, "price_note": "¥206~272 (세금포함)", "cheapest": "다이코쿠드럭 · 돈키호테 (¥188~220 초저가!)", "where": "12/17 타누키코지 MEGA 돈키호테 / 다이코쿠드럭", "review": "4가지 영양 성분 + 시원한 쿨링감의 초가성비 피로회복 안약. 선물용으로 여러 개 사기 최고.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987241100538.jpg", "tag": "¥200대 갓성비"}, {"id": 43, "store": "donki", "store_label": "돈키·드럭스토어", "name_ko": "오타이산 소화제 분포 (48포)", "name_ja": "太田胃散 分包 48包", "price_yen": 1298, "price_note": "48포 ¥1,200~1,400 / 16포 ¥514", "cheapest": "다이코쿠드럭 · 돈키호테 (¥1,180~1,298)", "where": "12/17 타누키코지 MEGA 돈키호테 / 드럭스토어", "review": "과식·숙취·속쓰림에 탁월한 일본 대표 한방 분말 소화제. 개별 스틱 포장이라 휴대 편리.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987033409061.jpg", "tag": "국민 소화제"}, {"id": 44, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "퀄리티 퍼스트 더마레이저 슈퍼 VC100 마스크 (7매)", "name_ja": "クオリティファースト ダーマレーザー スーパーVC100", "price_yen": 770, "price_note": "7매 ¥770~880", "cheapest": "MEGA 돈키호테 · 드럭스토어 (정가 ¥770, 면세+쿠폰 적용)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "4종 고농축 비타민C 에센스가 듬뿍 적셔진 3분 집중 모공·광채 마스크팩.", "img": "https://d2w53g1q050m78.cloudfront.net/q1stjp/ec_assets/5d74ce078d2badeced000d9a1011617842a948b1-original.jpg", "tag": "마스크팩 1위"}, {"id": 45, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "클럽 스핀(수핀) 파우더 (26g)", "name_ja": "クラブ すっぴんパウダー", "price_yen": 1980, "price_note": "¥1,980 (공식 정가)", "cheapest": "돈키호테 면세+5~7% 쿠폰 (약 ¥1,700대)", "where": "12/17 밤 MEGA 돈키호테 타누키코지 코스메틱 층", "review": "세안 없이 바르고 자도 되는 24시간 스킨케어 파우더. 유분기 잡고 뽀송한 민낯 연출.", "img": "https://www.clubcosmetics.co.jp/club-suppin/wp-content/themes/club_suppin/assets/img/index/mv_img_pc_20260825.jpg", "tag": "민낯 파우더"}, {"id": 46, "store": "donki", "store_label": "MEGA 돈키호테 전용", "name_ko": "아시리라 풋 시트 (돈키호테 한정 30~34매)", "name_ja": "足リラシート (ドンキ限定増量)", "price_yen": 968, "price_note": "¥659~968 (30~34매 대용량)", "cheapest": "MEGA 돈키호테 전용 증량팩 (압도적 가성비!)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "많이 걸은 날 발바닥에 붙이고 자면 다음 날 아침 다리 붓기·피로가 싹 풀리는 수액 시트.", "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/nakashop/cabinet/lsc/ashirela-lav30_sam.jpg", "tag": "돈키 전용"}, {"id": 47, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "도브 바디 스크럽 (피치 / 일본 한정)", "name_ja": "ダヴ クリーミースクラブ ピーチ", "price_yen": 1480, "price_note": "298g 약 ¥1,380~1,738", "cheapest": "MEGA 돈키호테 · 드럭스토어", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "생크림처럼 부드러운 각질 제거 바디스크럽. 달콤한 복숭아 향이 오래 남음 (위탁수하물 필수!).", "img": "https://fitter.cosme.net/media/product/10302/skuimg_1130679_xl.jpg?target=360x360&size=trimIfLarge", "tag": "위탁수하물"}, {"id": 48, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "세잔느 펄 글로우 하이라이터 (01 샴페인)", "name_ja": "セザンヌ パールグロウハイライト", "price_yen": 660, "price_note": "¥660 (공식 정가)", "cheapest": "돈키호테·드럭스토어 정가 동일 (면세 합산 추천)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "바르는 반사판! 6천원대 가격에 백화점급 물광 펄감을 주는 가성비 전설 하이라이터.", "img": "https://www.cezanne.co.jp/uploads/lineup/4939553041122/img1_04.png", "tag": "갓성비 뷰티"}, {"id": 49, "store": "donki", "store_label": "돈키·드럭스토어", "name_ko": "헤파리제 플러스 II 간 영양제 (180정)", "name_ja": "ヘパリーゼプラスII 180錠", "price_yen": 4598, "price_note": "180정 ¥4,598~5,445 (60정 약 ¥2,200)", "cheapest": "웰시아·다이코쿠드럭 (¥4,500대 · 돈키호테보다 저렴한 경우 많음)", "where": "12/17 타누키코지 드럭스토어·MEGA 돈키호테", "review": "간 가수분해물 배합 피로회복·숙취해소 영양제. 잦은 야근·음주 직장인 추천.", "img": "https://www.e-welcia.com/html/upload/save_image/iyaku3/4987103049111.jpg", "tag": "간·피로회복"}, {"id": 57, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "VICKS 목감기 드롭 캔디 (20개)", "name_ja": "ヴイックス メディケイテッド ドロップ", "price_yen": 353, "price_note": "¥327~360 (블로그 ¥353)", "cheapest": "돈키호테 · 드럭스토어 (¥327~353)", "where": "12/17 타누키코지 돈키호테·드럭스토어", "review": "겨울철 칼칼한 목 통증·기침을 진정시키는 약용 캔디. 레몬·거봉·허니레몬 인기.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987306055667.jpg", "tag": "목감기 예방"}, {"id": 65, "store": "donki", "store_label": "돈키·드럭스토어", "name_ko": "파브론 비염캡슐 Sα (48캡슐)", "name_ja": "パブロン鼻炎カプセルSα 48カプセル", "price_yen": 1648, "price_note": "정가 ¥2,420 / 할인가 ¥1,648~2,100", "cheapest": "다이코쿠드럭 · 돈키호테 할인가 확인 (정가 대비 30% 차이)", "where": "12/17 타누키코지 드럭스토어·돈키호테", "review": "하루 2회 복용으로 콧물·코막힘·재채기를 빠르게 잡아주는 지속성 비염약.", "img": "https://www.catalog-taisho.com/content/dam/selfmedication/jp/ja/pabron/images/04590/04590_Product.png", "tag": "비염 필수"}, {"id": 66, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "멘소래담 립퐁듀 (3.2g)", "name_ja": "メンソレータム リップフォンデュ", "price_yen": 608, "price_note": "¥608~690", "cheapest": "MEGA 돈키호테 (¥608대)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "입술에 퐁듀처럼 쫀득하게 녹아드는 초고보습 글로스 립밤. 베이비핑크·클리어 인기.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987241194964.jpg", "tag": "립케어"}, {"id": 72, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "AGF 블렌디 커피 포션 (6개입)", "name_ja": "AGF ブレンディ ポーション濃縮コーヒー 6個", "price_yen": 280, "price_note": "¥280~324 (블로그 ¥280)", "cheapest": "MEGA 돈키호테 · 대형마트 (¥248~280)", "where": "12/17 밤 MEGA 돈키호테 타누키코지 식품 코너", "review": "찬물이나 우유에 톡 따서 붓기만 하면 카페 라떼 완성! 무당·카라멜·말차 맛 다양.", "img": "https://www.tanomail.com/imgcv/product/66/6636290_01.jpg", "tag": "초가성비 선물"}, {"id": 76, "store": "donki", "store_label": "돈키·편의점", "name_ko": "티롤 초코 키나코모찌 (콩가루 찹쌀떡)", "name_ja": "チロルチョコ きなこもち", "price_yen": 108, "price_note": "1봉 ¥99~108", "cheapest": "MEGA 돈키호테 · 100엔샵 (¥99~108)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "고소한 인절미 콩가루 초콜릿 안에 쫀득한 떡 젤리가 쏙! 겨울 한정 스테디셀러.", "img": "https://shop.tirol-choco.com/cdn/shop/articles/file_7b0f7af5-8afa-4b2d-b8ad-8cffef56a756.png?v=1755769694&width=2048", "tag": "¥100 간식"}, {"id": 84, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "라이온 휴족시간 (18매)", "name_ja": "ライオン 休足時間 18枚", "price_yen": 658, "price_note": "¥598~698 (세금포함)", "cheapest": "MEGA 돈키호테 · 다이코쿠드럭 (¥550~658)", "where": "12/14 첫날 사서 여행 중 매일 밤 사용 추천!", "review": "하루 2만 보 걸은 종아리·발바닥에 붙이면 시원하게 열기를 빼주는 여행 필수템.", "img": "https://www.e-welcia.com/html/upload/save_image/item6/afhrodite_4903301138525.jpg", "tag": "여행중 필수"}, {"id": 85, "store": "donki", "store_label": "돈키·드럭스토어", "name_ko": "로이히 츠보코 동전파스 (156매)", "name_ja": "ニチバン ロイヒつぼ膏 156枚", "price_yen": 1188, "price_note": "156매 ¥798~1,188 (매장별 편차 큼)", "cheapest": "다이코쿠드럭 (¥698~850 특가 잦음 · 돈키호테보다 저렴)", "where": "12/17 타누키코지 다이코쿠드럭 / MEGA 돈키호테", "review": "화끈한 온감 자극으로 뭉친 어깨·목 혈자리를 시원하게 풀어주는 일본 국민 동전파스.", "img": "https://netshop.create-sd.co.jp/img/goods/L/4987167007263.jpg", "tag": "최저가 비교필수"}, {"id": 86, "store": "donki", "store_label": "MEGA 돈키호테", "name_ko": "킷캣 일본 한정 (말차·딸기·홋카이도 멜론)", "name_ja": "キットカット 日本限定・北海道限定", "price_yen": 328, "price_note": "일반 대봉 ¥298~350 / 홋카이도 한정 약 ¥800~1,000", "cheapest": "MEGA 돈키호테 타누키코지 (종류 최다 & 가장 저렴)", "where": "12/17 밤 MEGA 돈키호테 타누키코지", "review": "회사·지인 대량 돌리기 최고의 가성비 선물. 진한 말차 맛과 호지차 맛 추천.", "img": "https://kitkat.nestle.jp/sites/default/files/2026-02/2026_GOLD_KV_SP.png", "tag": "회사 선물 1위"}, {"id": 77, "store": "matsukiyo", "store_label": "마츠키요 PB", "name_ko": "matsukiyo 물에 흘리는 물티슈 (70매)", "name_ja": "matsukiyo トイレに流せるおしりふき", "price_yen": 393, "price_note": "¥393 (블로그 B29 기준)", "cheapest": "마츠모토 키요시 단독 PB (면세+5~7% 쿠폰 가능)", "where": "타누키코지 마츠모토 키요시 (12/17 동선)", "review": "도톰하고 부드러우며 사용 후 변기에 바로 흘려보낼 수 있는 마츠키요 인기 PB 상품.", "img": "https://tshop.r10s.jp/matsukiyo/cabinet/d0037/4957434008460_1.jpg?fitin=720%3A720", "tag": "마츠키요 단독"}, {"id": 87, "store": "matsukiyo", "store_label": "마츠키요", "name_ko": "트란시노 약용 화이트닝 에센스 / 스틱", "name_ja": "トランシーノ 薬用ホワイトニング", "price_yen": 4950, "price_note": "에센스 30g ¥4,950 / 스틱 약 ¥3,850", "cheapest": "마츠키요·츠루하 면세+쿠폰 적용 (정가 품목)", "where": "타누키코지 마츠모토 키요시", "review": "트라넥삼산 배합 고기능성 기미·잡티 미백 라인. 기미 고민 있는 분들 강력 추천.", "img": "https://www.daiichisankyo-hc.co.jp/library/content/img_library/image/transino_essence-stick_5B02P_main.jpg", "tag": "프리미엄 미백"}, {"id": 88, "store": "matsukiyo", "store_label": "마츠키요·드럭", "name_ko": "라이온 시스테마 SP-T 젤 치약 (85g)", "name_ja": "ライオン システマ SP-T ジェル 85g", "price_yen": 1650, "price_note": "¥1,650 (고불소 1450ppm)", "cheapest": "마츠키요·츠루하 (약국·대형 드럭스토어 치과 코너)", "where": "타누키코지 마츠모토 키요시 / 츠루하드럭", "review": "무연마 젤 타입으로 잇몸 질환·시린 이 예방에 탁월한 일본 치과 추천 프리미엄 치약.", "img": "https://fitter.cosme.net/media/product/10210/skuimg_815090_xl.jpg?target=360x360&size=trimIfLarge", "tag": "잇몸 케어"}, {"id": 78, "store": "daiso", "store_label": "다이소", "name_ko": "다이소 페이퍼 핸커치 (휴대용 종이손수건)", "name_ja": "ダイソー ペーパーハンカチ", "price_yen": 110, "price_note": "¥110 (세금포함 균일가)", "cheapest": "일본 다이소 전 지점 ¥110 균일가", "where": "삿포로역·오도리·타누키코지 다이소", "review": "일본 공중화장실에 핸드타월이 없는 경우가 많아 여행 중 주머니에 넣고 다니면 최고 유용!", "img": "https://jp.daisonet.com/cdn/shop/products/3c468859e8a69d710fadd4137935878d_1200x.jpg?v=1755592673", "tag": "¥110 꿀템"}, {"id": 79, "store": "daiso", "store_label": "다이소", "name_ko": "다이소 컴팩트 레인 판초 (성인용)", "name_ja": "ダイソー コンパクトレインポンチョ", "price_yen": 110, "price_note": "¥110 (세금포함 균일가)", "cheapest": "일본 다이소 전 지점 ¥110 균일가", "where": "삿포로역·오도리 다이소", "review": "갑작스런 눈·비 대비 초경량 판초. 주머니에 쏙 들어가는 휴대 사이즈.", "img": "https://jp.daisonet.com/cdn/shop/files/c040c29971a5162f3a9a71c32e82cc9a_800x.jpg?v=1779947908", "tag": "¥110 여행템"}];
+const FOOD = [{"name": "스아게플러스 (Suage+)", "area": "오도리·스스키노", "cat": "스프카레", "day": "1~2·4일차 저녁 후보", "menu": "파리파리 치킨 스프카레 · ¥1,400~2,000", "hours": "11:30~21:30 · 연중무휴 · 브레이크 없음", "badges": ["현장 선택", "혼밥 추천", "대기 있음"], "tip": "양고기 없이 즐기는 삿포로 대표 스프카레. 브레이크 타임이 없어 시간 맞추기 가장 편함.", "img": "https://suage.info/wp/wp-content/themes/suage/assets/img/home/visual_slide2.png", "map": "https://www.google.com/maps/search/?api=1&query=Suage+Plus+Sapporo", "link": "https://suage.info/"}, {"name": "스프카레 GARAKU 삿포로본점", "area": "오도리·스스키노", "cat": "스프카레", "day": "1~2·4일차 저녁 후보", "menu": "부드러운 치킨 레그 스프카레 · ¥1,500~2,100", "hours": "11:30~15:30(LO 15:00) / 17:00~21:00(LO 20:30) · 스프 소진 시 종료", "badges": ["2025.10 니조시장이전", "대기 많음"], "tip": "2025년 10월 니조시장 안(남3조동2)으로 이전 완료! 저녁은 20:00 전 입장 권장.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Nijo_fish_Market_2014.jpg/1280px-Nijo_fish_Market_2014.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Soup+Curry+GARAKU+Sapporo", "link": "https://s-garaku.com/"}, {"name": "라멘 신겐 미나미6조점", "area": "오도리·스스키노", "cat": "미소라멘", "day": "1·2·4일차 저녁/야식", "menu": "신슈(코쿠미소) 라멘 + 볶음밥 · ¥1,000~1,500", "hours": "11:00~익일 01:00 · 무휴(연말연시 제외)", "badges": ["타베로그 3.76", "현금 전용", "대기 많음"], "tip": "발권기 현금 전용! 진하고 깊은 삿포로 미소라멘 명가. 대기 너무 길면 스아게플러스로 대체.", "img": "https://thumbnail.image.rakuten.co.jp/@0_mall/hokkaido-gift-tanemi/cabinet/07423327/10396270/shingen-misoazi-3.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Ramen+Shingen+Minami+6+Sapporo", "link": "https://tabelog.com/hokkaido/A0101/A010103/1002536/"}, {"name": "잇핀 스텔라플레이스점", "area": "삿포로역", "cat": "부타동", "day": "1일차 저녁 / 3일차 점심", "menu": "토카치 숯불 부타동 · ¥1,100~1,500", "hours": "11:00~22:00 · 스텔라플레이스 6F", "badges": ["삿포로역 직결", "혼밥 최적"], "tip": "삿포로역 실내 직결이라 추운 날 최고. 카운터석 많아 1인 식사 부담 제로.", "img": "https://butadon-ippin.com/wp/wp-content/themes/butadon-ippin-theme/assets/images/restaurant/obihiro-honten.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Butadon+Ippin+Stella+Place+Sapporo", "link": "https://www.butadon-ippin.com/"}, {"name": "네무로 하나마루 스텔라점", "area": "삿포로역", "cat": "회전초밥", "day": "3일차 점심 / 4일차 B안", "menu": "두 겹 가리비·하나사키게 국·제철 초밥 · ¥2,500~4,000", "hours": "11:00~22:00 · 스텔라플레이스 6F", "badges": ["번호표 1~2시간 대기", "오픈런 추천"], "tip": "삿포로 최고 인기 회전초밥. 번호표 먼저 뽑고 다이마루·스텔라 쇼핑하다 입장하는 전략 추천.", "img": "https://www.sushi-hanamaru.com/img/index/ogp.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Nemuro+Hanamaru+JR+Tower+Stella+Place", "link": "https://www.sushi-hanamaru.com/"}, {"name": "타이거카레 모유크 삿포로점", "area": "오도리·스스키노", "cat": "스프카레", "day": "2일차 오도리 하차 후 추천", "menu": "우라토라 스프카레 + 시메 리조또 · ¥1,500~2,000", "hours": "11:00~22:00 (LO 21:30) · 연중무휴 · 2026.09 오픈", "badges": ["넷 예약 가능", "오도리·스스키노 직결"], "tip": "모유크 삿포로 B2F 위치. 12/15 오도리 하차 후 동선 최적화, 매운맛 3단계 추천.", "img": "https://suage.info/wp/wp-content/themes/suage/assets/img/home/visual_slide2.png", "map": "https://www.google.com/maps/search/?api=1&query=moyuk+SAPPORO", "link": "https://tabelog.com/hokkaido/A0101/A010102/1085793/"}, {"name": "이츠모 코코 스스키노 본점", "area": "오도리·스스키노", "cat": "야키니쿠(소고기)", "day": "1·4일차 저녁 (⚠ 12/15 화 휴무)", "menu": "특상 우설·토카치 와규 등심 · ¥3,500~5,000", "hours": "화요일 정기휴무 · 공식 달력 12/14·16·17·18 영업", "badges": ["양고기 아님", "12/15 화 휴무 주의", "넷 예약 가능"], "tip": "양고기 대신 소고기 야키니쿠 원할 때 최고. 12/15(화)는 휴무이므로 1일차나 4일차에만 가능.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Spectaculars_of_Susukino-Sapporo.jpg/1280px-Spectaculars_of_Susukino-Sapporo.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Itsumo+Koko+Susukino+Sapporo", "link": "https://tabelog.com/hokkaido/A0101/A010102/1079201/"}, {"name": "비에이 준페이 (純平)", "area": "비에이", "cat": "에비동", "day": "2일차 11:45 점심", "menu": "새우튀김덮밥(에비동) · ¥1,600~2,100", "hours": "투어 예약석 이용 · 식사비 현장 결제", "badges": ["2일차 투어 코스", "예약완료 당일확인"], "tip": "바삭한 왕새우튀김에 특제 달짝지근한 소스가 어우러진 비에이 대표 맛집.", "img": "https://youshokutocafejyunpei.com/img/sp_img1.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Junpei+Biei+Hokkaido", "link": "https://tabelog.com/hokkaido/A0104/A010403/1001425/"}, {"name": "오타루 삼각시장 (아지도코로 타케다 · 다키나미)", "area": "오타루", "cat": "카이센동", "day": "4일차 A안 12:30 점심", "menu": "성게·연어알·게살 카이센동 · ¥2,500~4,000", "hours": "시장 06:00~17:00 (식당 07:00~ · 연중무휴)", "badges": ["오타루역 도보 2분", "카이센닌 목 휴무불가"], "tip": "오타루역 바로 옆이라 점심 동선 최강! 카이센닌은 목요일 휴무이므로 타케다·다키나미·吉 이용.", "img": "https://image.raku-uru.jp/01/21728/1382/shop_img_1655368419328.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Sankaku+Market+Otaru", "link": "https://otaru-sankaku.com/"}, {"name": "오타루 쿠키젠 (群来膳)", "area": "오타루", "cat": "오마카세 스시", "day": "4일차 A안 점심 후보", "menu": "런치 스시 코스 · ¥6,000~7,999 (2027년부터 인상 예정)", "hours": "수~일 11:30~14:30 / 18:00~20:30 · 12/17(목) 영업", "badges": ["타베로그 3.64", "사전예약 필요", "카드 가능"], "tip": "오타루 이로나이 이전 매장(역 655m). 2027년 가격 인상 전 마지막 가성비 런치.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg/960px-%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Kukizen+Otaru", "link": "https://tabelog.com/hokkaido/A0106/A010601/1079613/"}, {"name": "에비소바 이치겐 (신치토세공항점)", "area": "신치토세공항", "cat": "새우 라멘", "day": "5일차 09:50 공항 아침 (확정)", "menu": "에비 미소/시오 라멘 · ¥1,000~1,500", "hours": "09:00~21:00 (LO 20:30) · 국내선 3F 라멘도장", "badges": ["5일차 공항 아침", "09:50 방문 추천"], "tip": "귀국일 공항 아침 식사로 확정! 진한 단새우 육수 라멘으로 삿포로 여행 완벽 마무리.", "img": "https://www.hokkaido-airports.com/ja/new-chitose/spend/assets_c/2026/06/tmb-user146-thumb-728x409-12796.jpg", "map": "https://www.google.com/maps/search/?api=1&query=Ebisoba+Ichigen+New+Chitose+Airport", "link": "https://www.ebisoba.com/"}];
+const BUDGET = {"rate": 9.05, "confirmed_krw": 631478, "confirmed_jpy": 34328, "confirmed_total_krw": 942146, "confirmed_items": [{"cat": "항공", "name": "에어로케이 청주↔신치토세 왕복 (위탁 15kg)", "krw": 394300, "jpy": 0, "status": "결제 완료", "note": "12/14 RF356 · 12/18 RF351", "docs": [{"label": "E-티켓 PDF", "id": "1yNOrhxudn93FGRONApNb7biB94Dw0_Is"}, {"label": "예약조회 캡처", "id": "1TlTdqP5pIqDDTaab52DYYfl-PyodcJYl"}]}, {"cat": "숙박", "name": "호텔 마이스테이스 삿포로 스테이션 (2박 · 조식포함)", "krw": 169036, "jpy": 0, "status": "결제 완료", "note": "12/14~16 · 유지 확정", "docs": [{"label": "한국어 바우처(PIN)", "id": "1ABi8wmtQOn-cUwGnj-AZlD-dQiCuNeCR"}, {"label": "일본어 확정서", "id": "1Xk7HZnB6-zg9El23Q2fZZP3RYRWSguI6"}, {"label": "영문 바우처", "id": "1PHXVpiDSlntauy0nXvhMM6erdvEzkNYH"}, {"label": "전자영수증", "id": "19-v1Vh33Y-qDKW_1Q3V2zPWROXcA6Qn7"}]}, {"cat": "투어", "name": "비에이·후라노 일일 버스투어 (투어비스)", "krw": 62162, "jpy": 0, "status": "결제 완료", "note": "12/15 · 무료취소 12/8까지", "docs": [{"label": "투어 예약 캡처", "id": "1k7Bs6d6RSIpcWLi8L9PY3vffFamdpPeO"}]}, {"cat": "준비물", "name": "도시형 아이젠 (소모품)", "krw": 5980, "jpy": 0, "status": "결제 완료", "note": "빙판길 필수", "docs": []}, {"cat": "숙박", "name": "조잔케이 온천 하나모미지 (1박 · 조/석식)", "krw": 0, "jpy": 23750, "status": "결제 완료", "note": "12/16~17 · 현장 재결제 아님", "docs": [{"label": "예약확인 PDF", "id": "1GlJSXTojI8vngalm89Kj8pVTSd0bowfZ"}, {"label": "영수증 PDF", "id": "1TKVgEPX5R5nXU9Xh0P8dBTka_eMB-8zT"}, {"label": "거래조건서 PDF", "id": "1dxfA_4oi4oQx677Nae5Ppesmh2FA2pPS"}, {"label": "예약메일 캡처 PDF", "id": "1k7WduSkLDR9JrA9pFPhMuoD6k4fWQZZq"}]}, {"cat": "온천", "name": "하나모미지 전세탕 '가쿠유' (60분)", "krw": 0, "jpy": 2200, "status": "현장 결제 예정", "note": "12/16 19:45 확정 · 룸차지", "docs": [{"label": "예약메일 캡처 PDF", "id": "1k7WduSkLDR9JrA9pFPhMuoD6k4fWQZZq"}]}, {"cat": "숙박", "name": "KOKO 호텔 삿포로 에키마에 (1박)", "krw": 0, "jpy": 8378, "status": "결제 완료", "note": "12/17~18 · 클룩 실결제(할인 반영)", "docs": [{"label": "KOKO 확정서 PDF", "id": "1SIRja7wtWuFDNtOGKj9zD7daed9QtdaQ"}]}], "local_items": [{"cat": "교통", "name": "갓파라이너 왕복 (12/16 15:00 / 12/17 09:54)", "min": 2920, "max": 2920, "status": "예약·결제 완료", "note": "네트할인 편도 ¥1,460 × 2", "docs": [{"label": "12/16 가는편 PDF", "id": "1tO88wEa80sCiuwXl8gs3NKOIlw6UOfT6"}, {"label": "12/17 귀환편 PDF", "id": "1zRMGodxfamG8yYEz76HlSszEihezHbbp"}]}, {"cat": "교통", "name": "JR 쾌속 에어포트 (공항↔삿포로 왕복)", "min": 2460, "max": 2460, "status": "현장 결제 예정", "note": "¥1,230 × 2 (자유석)", "docs": []}, {"cat": "교통", "name": "JR 오타루 왕복 (4일차 A안 기준)", "min": 1600, "max": 1600, "status": "현장 결제 예정", "note": "¥800 × 2", "docs": []}, {"cat": "교통", "name": "삿포로 시내 지하철·전망대(T38 ¥740)", "min": 1440, "max": 1640, "status": "현장 결제 예정", "note": "B안 모이와야마 선택 시 +¥2,100", "docs": []}, {"cat": "세금", "name": "숙박세(¥1,300) + 온천 입탕세(¥150)", "min": 1450, "max": 1450, "status": "현장 결제 필수", "note": "마이스테이스 ¥600 + 하나모미지 ¥550 + KOKO ¥300", "docs": [{"label": "숙박세 안내 캡처", "id": "1jMftyasTk8u4OWakbfo7SK0jhg0myqEb"}]}, {"cat": "식비", "name": "5일 전체 식비·간식·카페", "min": 25000, "max": 35000, "status": "예산", "note": "식당 예약 0건 · 양고기 제외", "docs": []}, {"cat": "쇼핑", "name": "드럭스토어·돈키호테·면세·유니클로 등", "min": 20000, "max": 40000, "status": "예산", "note": "5,500엔 이상 시 세관 사후환급", "docs": []}], "drive_docs": [{"group": "✈️ 항공", "name": "01 항공 E-티켓 (에어로케이).pdf", "type": "PDF", "id": "1yNOrhxudn93FGRONApNb7biB94Dw0_Is"}, {"group": "✈️ 항공", "name": "12 항공 예약조회 화면 (RF356 · RF351).png", "type": "이미지", "id": "1TlTdqP5pIqDDTaab52DYYfl-PyodcJYl"}, {"group": "🏨 마이스테이스", "name": "07 마이스테이즈 체크인 바우처 한국어 (PIN 포함).pdf", "type": "PDF", "id": "1ABi8wmtQOn-cUwGnj-AZlD-dQiCuNeCR"}, {"group": "🏨 마이스테이스", "name": "06 마이스테이즈 일본어 확정서 (확인키 포함).pdf", "type": "PDF", "id": "1Xk7HZnB6-zg9El23Q2fZZP3RYRWSguI6"}, {"group": "🏨 마이스테이스", "name": "08 마이스테이즈 영문 바우처 (확인키 포함).pdf", "type": "PDF", "id": "1PHXVpiDSlntauy0nXvhMM6erdvEzkNYH"}, {"group": "🏨 마이스테이스", "name": "09 마이스테이즈 전자영수증.pdf", "type": "PDF", "id": "19-v1Vh33Y-qDKW_1Q3V2zPWROXcA6Qn7"}, {"group": "♨️ 하나모미지", "name": "03 하나모미지 예약확인 12-16.pdf", "type": "PDF", "id": "1GlJSXTojI8vngalm89Kj8pVTSd0bowfZ"}, {"group": "♨️ 하나모미지", "name": "04 하나모미지 영수증 재발행.pdf", "type": "PDF", "id": "1TKVgEPX5R5nXU9Xh0P8dBTka_eMB-8zT"}, {"group": "♨️ 하나모미지", "name": "05 하나모미지 거래조건서.pdf", "type": "PDF", "id": "1dxfA_4oi4oQx677Nae5Ppesmh2FA2pPS"}, {"group": "♨️ 하나모미지", "name": "13 하나모미지 예약 메일 화면 캡처 (20:03).pdf", "type": "PDF", "id": "1k7WduSkLDR9JrA9pFPhMuoD6k4fWQZZq"}, {"group": "🏨 KOKO호텔", "name": "02 KOKO호텔 삿포로 확정서 12-17.pdf", "type": "PDF", "id": "1SIRja7wtWuFDNtOGKj9zD7daed9QtdaQ"}, {"group": "🚌 갓파라이너", "name": "14 QUICK TRIP 예약확인·영수증 (12-16 조잔케이).pdf", "type": "PDF", "id": "1tO88wEa80sCiuwXl8gs3NKOIlw6UOfT6"}, {"group": "🚌 갓파라이너", "name": "15 QUICK TRIP 예약확인·영수증 (12-17 귀로).pdf", "type": "PDF", "id": "1zRMGodxfamG8yYEz76HlSszEihezHbbp"}, {"group": "🚌 비에이 투어", "name": "10 비에이 후라노 버스투어 캡처 12-15.png", "type": "이미지", "id": "1k7Bs6d6RSIpcWLi8L9PY3vffFamdpPeO"}, {"group": "🧾 숙박세", "name": "11 트립닷컴 숙박세 안내 캡처.png", "type": "이미지", "id": "1jMftyasTk8u4OWakbfo7SK0jhg0myqEb"}]};
+const CHECKLIST_INIT = [{"id": "c1", "text": "[오늘 12/8] 투어비스 비에이 투어 하차지(오도리 vs 스스키노) 및 취소규정 확인", "urgent": true}, {"id": "c2", "text": "Visit Japan Web (VJW) 입국·세관·면세 사후환급 사전 등록 & QR 캡처", "urgent": true}, {"id": "c3", "text": "해외결제 카드 확인 (하나 트래블로그 / 신한 SOL / Visa 여부 및 4자리 PIN)", "urgent": false}, {"id": "c4", "text": "위탁수하물 15kg 무게 점검 (유니클로·쇼핑 여유 공간 확보)", "urgent": false}, {"id": "c5", "text": "방한 장비: 도시형 아이젠, 방수 장갑, 귀덮는 모자, 히트텍, 핫팩 10개+", "urgent": false}, {"id": "c6", "text": "12/14 출발 전: 음성역 10:07 무궁화호 1182 승차권 확인", "urgent": false}, {"id": "c7", "text": "12/18 귀국 시: 반드시 세관 면세 확인(초록 Completed) 후 수하물 위탁!", "urgent": true}];
+
+let currentTab = 'allmap';
+let currentDay = 1;
+let currentSchedView = 'list';
+let day4Plan = 'A';
+let currentShopStore = 'all';
+let currentFoodArea = 'all';
+let activeMemoId = null;
+
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let memos = lsGet('sp26_memos', {});
+let shopChecked = lsGet('sp26_shop_checked', {});
+let checklistDone = lsGet('sp26_checklist', {});
+
+// =========================================================================
+// ZERO-DEPENDENCY INTERACTIVE SVG ROUTE MAP ENGINE (ALWAYS RENDERS!)
+// =========================================================================
+function buildSvgRouteMap(svgId, popupId, legendId, routeGroups, W, H) {
+  const svg = document.getElementById(svgId);
+  const pop = document.getElementById(popupId);
+  const leg = document.getElementById(legendId);
+  pop.classList.remove('show');
+
+  // Collect all valid points
+  const allPts = [];
+  routeGroups.forEach(g => g.pts.forEach(p => allPts.push(p)));
+  if (!allPts.length) return;
+
+  // Bounding box with nice padding
+  let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  allPts.forEach(p => {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lng < minLng) minLng = p.lng;
+    if (p.lng > maxLng) maxLng = p.lng;
+  });
+
+  // Expand tiny spans (e.g., city-center-only views) so points spread nicely
+  let latSpan = Math.max(maxLat - minLat, 0.014);
+  let lngSpan = Math.max(maxLng - minLng, 0.022);
+  const padX = 88, padY = 64;
+
+  // Project lat/lng -> SVG x,y (aspect-corrected for ~43°N latitude where cos(43°)=0.73)
+  const cosLat = 0.73;
+  const usableW = W - padX * 2;
+  const usableH = H - padY * 2;
+  const scaleX = usableW / (lngSpan * cosLat);
+  const scaleY = usableH / latSpan;
+  const scale = Math.min(scaleX, scaleY);
+  const midLat = (minLat + maxLat) / 2;
+  const midLng = (minLng + maxLng) / 2;
+
+  const proj = (lat, lng) => ({
+    x: W / 2 + (lng - midLng) * cosLat * scale,
+    y: H / 2 - (lat - midLat) * scale
+  });
+
+  // Spread overlapping pins slightly so every numbered badge is clearly clickable
+  const placed = [];
+  const resolvePos = (x, y) => {
+    let nx = x, ny = y;
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const clash = placed.find(q => Math.hypot(q.x - nx, q.y - ny) < 28);
+      if (!clash) break;
+      const ang = (attempt * 45) * Math.PI / 180;
+      const rad = 26 + Math.floor(attempt / 8) * 18;
+      nx = x + Math.cos(ang) * rad;
+      ny = y + Math.sin(ang) * rad;
+    }
+    nx = Math.max(36, Math.min(W - 36, nx));
+    ny = Math.max(42, Math.min(H - 36, ny));
+    placed.push({ x: nx, y: ny });
+    return { x: nx, y: ny };
+  };
+
+  // Stylized land & sea backdrop + subtle grid
+  let content = `
+    <defs>
+      <filter id="sh-${svgId}" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="#D9EAFA"/>
+    <path d="M0,${H*0.28} Q${W*0.18},${H*0.18} ${W*0.36},${H*0.24} T${W*0.72},${H*0.12} L${W},${H*0.08} L${W},${H} L0,${H} Z" fill="#F3F6FA" stroke="#C8D9EC" stroke-width="2"/>
+  `;
+  // Subtle map grid lines
+  for (let gx = 90; gx < W; gx += 90) {
+    content += `<line x1="${gx}" y1="0" x2="${gx}" y2="${H}" stroke="#E2EAF4" stroke-width="1"/>`;
+  }
+  for (let gy = 65; gy < H; gy += 65) {
+    content += `<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="#E2EAF4" stroke-width="1"/>`;
+  }
+
+  // Regional water/city landmark labels (if within view)
+  const landmarks = [
+    { name: "동해 · 이시카리만", lat: 43.26, lng: 141.18, sea: true },
+    { name: "삿포로 시내", lat: 43.065, lng: 141.35 },
+    { name: "오타루", lat: 43.195, lng: 141.00 },
+    { name: "조잔케이 온천", lat: 42.967, lng: 141.16 },
+    { name: "신치토세공항", lat: 42.78, lng: 141.68 },
+    { name: "비에이·후라노", lat: 43.48, lng: 142.48 }
+  ];
+  landmarks.forEach(lm => {
+    const p = proj(lm.lat, lm.lng);
+    if (p.x > 30 && p.x < W - 30 && p.y > 25 && p.y < H - 20) {
+      content += `<text x="${p.x}" y="${p.y - 22}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${lm.sea ? '#6495C9' : '#94A3B8'}" letter-spacing="0.04em">${lm.name}</text>`;
+    }
+  });
+
+  // Compute resolved coordinates per group
+  const groupNodes = routeGroups.map(g => {
+    const nodes = g.pts.map((pt, i) => {
+      const raw = proj(pt.lat, pt.lng);
+      const pos = resolvePos(raw.x, raw.y);
+      return { ...pt, x: pos.x, y: pos.y, idx: i + 1, color: g.color, dayLabel: g.label };
+    });
+    return { ...g, nodes };
+  });
+
+  // Draw route polylines + mid-segment transit pills
+  groupNodes.forEach(g => {
+    if (g.nodes.length > 1) {
+      const dPath = g.nodes.map((n, i) => `${i === 0 ? 'M' : 'L'}${n.x.toFixed(1)},${n.y.toFixed(1)}`).join(' ');
+      content += `<path d="${dPath}" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+      content += `<path d="${dPath}" fill="none" stroke="${g.color}" stroke-width="3.5" stroke-dasharray="7,6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+      // Draw transit pills on long segments (single-day mode)
+      if (routeGroups.length === 1) {
+        for (let i = 1; i < g.nodes.length; i++) {
+          const a = g.nodes[i - 1], b = g.nodes[i];
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          if (dist > 82 && b.transit) {
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            const txt = b.transit.slice(0, 14);
+            const bw = txt.length * 6.8 + 16;
+            content += `
+              <g transform="translate(${mx},${my})">
+                <rect x="${-bw/2}" y="-10" width="${bw}" height="20" rx="10" fill="#FFFFFF" stroke="${g.color}" stroke-width="1.3"/>
+                <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="${g.color}">${txt}</text>
+              </g>`;
+          }
+        }
+      }
+    }
+  });
+
+  // Draw clickable pins + labels
+  window._mapNodeRegistry = window._mapNodeRegistry || {};
+  groupNodes.forEach(g => {
+    g.nodes.forEach(n => {
+      const regKey = `${svgId}_${n.id}_${n.idx}`;
+      window._mapNodeRegistry[regKey] = n;
+      const badgeTxt = routeGroups.length > 1 ? `D${g.day}` : `${n.idx}`;
+      const lbl = n.short_name || n.title.slice(0, 8);
+      content += `
+        <g class="map-pin-g" onclick="showSvgPopup('${popupId}','${regKey}')" filter="url(#sh-${svgId})">
+          <circle class="pin-bg" cx="${n.x}" cy="${n.y}" r="14" fill="${g.color}" stroke="#FFFFFF" stroke-width="2.8"/>
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">${badgeTxt}</text>
+          <rect x="${n.x - (lbl.length*5.4 + 10)/2}" y="${n.y + 17}" width="${lbl.length*5.4 + 10}" height="17" rx="6" fill="rgba(255,255,255,0.92)" stroke="#CBD5E1" stroke-width="0.8"/>
+          <text x="${n.x}" y="${n.y + 29}" text-anchor="middle" font-size="10" font-weight="800" fill="#1E293B">${lbl}</text>
+        </g>`;
+    });
+  });
+
+  svg.innerHTML = content;
+
+  // Legend
+  leg.innerHTML = routeGroups.map(g => `
+    <span style="display:inline-flex;align-items:center;gap:5px;">
+      <span style="width:10px;height:10px;border-radius:50%;background:${g.color};display:inline-block;"></span>
+      ${g.label}
+    </span>
+  `).join('');
+}
+
+function showSvgPopup(popupId, regKey) {
+  const n = window._mapNodeRegistry[regKey];
+  if (!n) return;
+  const pop = document.getElementById(popupId);
+  const mapQ = encodeURIComponent(n.title.replace(/\[[AB]안\]\s*/, '') + ' 삿포로');
+  pop.innerHTML = `
+    <img src="${n.img}" referrerpolicy="no-referrer" alt="${n.title}" onclick="openLightbox('${n.img}')" style="cursor:zoom-in;" />
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11px;font-weight:800;color:${n.color};">${n.dayLabel} · ${n.time}</div>
+      <div style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n.title}</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${n.transit || ''} · ${n.cost || ''}</div>
+      <div style="margin-top:5px;display:flex;gap:6px;">
+        <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener">📍 구글맵</a>
+        <button class="mini-btn" onclick="document.getElementById('${popupId}').classList.remove('show')">닫기</button>
+      </div>
+    </div>
+  `;
+  pop.classList.add('show');
+}
+
+// TAB SWITCH
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'schedule') renderDay(currentDay);
+}
+
+// ALL MAP
+function renderAllSvgMap(dayNum, btn) {
+  if (btn) {
+    document.querySelectorAll('#allmap-filters .day-pill').forEach(p => { p.classList.remove('active'); p.style.background = ''; });
+    btn.classList.add('active');
+    btn.style.background = dayNum === 0 ? 'var(--text)' : DAYS[dayNum - 1].color;
+  }
+  const groups = DAYS.filter(d => dayNum === 0 || d.day === dayNum).map(d => {
+    // Deduplicate consecutive identical coords for clean full map
+    const pts = [];
+    d.stops.forEach(s => {
+      if (!s.lat || !s.lng) return;
+      const last = pts[pts.length - 1];
+      if (!last || Math.abs(last.lat - s.lat) > 0.001 || Math.abs(last.lng - s.lng) > 0.001) {
+        pts.push(s);
+      }
+    });
+    return { day: d.day, label: d.short, color: d.color, pts };
+  });
+  buildSvgRouteMap('all-svg-map', 'all-map-popup', 'all-map-legend', groups, 900, 440);
+}
+
+function renderAllMapCards() {
+  document.getElementById('allmap-daycards').innerHTML = DAYS.map(d => `
+    <div class="kpi" style="cursor:pointer;border-top:4px solid ${d.color}" onclick="currentDay=${d.day};switchTab('schedule')">
+      <div class="lbl" style="color:${d.color}">${d.label}</div>
+      <div class="val" style="font-size:15.5px;margin-top:5px;">${d.title}</div>
+      <div class="sub" style="margin-top:6px;">${d.summary}</div>
+    </div>
+  `).join('');
+}
+
+// SCHEDULE VIEW
+function renderDayPills() {
+  document.getElementById('sched-day-pills').innerHTML = DAYS.map(d => `
+    <button class="day-pill ${d.day === currentDay ? 'active' : ''}"
+      style="${d.day === currentDay ? `background:${d.color}` : ''}"
+      onclick="selectDay(${d.day})">${d.short}</button>
+  `).join('');
+}
+function selectDay(day) { currentDay = day; renderDay(day); }
+function setSchedView(v) {
+  currentSchedView = v;
+  document.getElementById('btn-view-list').classList.toggle('active', v === 'list');
+  document.getElementById('btn-view-tt').classList.toggle('active', v === 'tt');
+  document.getElementById('sched-list-view').style.display = v === 'list' ? 'block' : 'none';
+  document.getElementById('sched-tt-view').style.display = v === 'tt' ? 'block' : 'none';
+  if (v === 'tt') renderTimetable();
+}
+function getActiveDayStops(d) {
+  return (d.day === 4 && day4Plan === 'B') ? [...d.stops.slice(0, 3), ...d.plan_b_stops] : d.stops;
+}
+function selectDay4Plan(plan) { day4Plan = plan; renderDay(4); }
+
+function renderDay(dayNum) {
+  const d = DAYS[dayNum - 1];
+  const stops = getActiveDayStops(d);
+  renderDayPills();
+
+  // Special banners
+  const sp = document.getElementById('day-special-banner');
+  if (d.day === 4) {
+    sp.innerHTML = `
+      <div class="ab-grid">
+        <div class="ab-card ${day4Plan === 'A' ? 'selected' : ''}" onclick="selectDay4Plan('A')">
+          <h3><span>🚆 A안: 오타루 당일치기 (메인 확정)</span> <span class="badge pri">추천</span></h3>
+          <p>11:30 JR → 삼각시장 점심 → 사카이마치도리 → 16:20 운하 설경 야경 → 18:00 복귀 → 일루미네이션·돈키호테.<br><b>선택 기준:</b> 날씨 맑음·체력 여유 시 강력 추천!</p>
+        </div>
+        <div class="ab-card ${day4Plan === 'B' ? 'selected' : ''}" onclick="selectDay4Plan('B')">
+          <h3><span>🚡 B안: 삿포로 시내 + 모이와야마 야경</span> <span class="badge">폭설·휴식 대안</span></h3>
+          <p>네무로 하나마루 → 다누키코지·다이마루 → 15:45 모이와야마 전망대(일몰) → 스프카레 → 돈키호테.<br><b>선택 기준:</b> JR 지연/폭설 또는 전날 피로 높을 때 추천.</p>
+        </div>
+      </div>`;
+  } else if (d.day === 5) {
+    sp.innerHTML = `
+      <div class="reverse-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:14.5px;">✈️ 11:30 RF351 출발 역산 타임라인 (폭설 대비 여유 편성)</strong>
+          <span class="badge danger">세관 확인 → 수하물 위탁 순서 필수!</span>
+        </div>
+        <div class="reverse-steps">
+          <div class="rstep"><div class="t">07:30</div><div class="l">KOKO 체크아웃</div></div>
+          <div class="rstep"><div class="t">08:02 → 08:37</div><div class="l">JR 특별쾌속 30호</div></div>
+          <div class="rstep crit"><div class="t">08:50 ★필수</div><div class="l">세관 면세 확인(VJW)</div></div>
+          <div class="rstep"><div class="t">09:10</div><div class="l">체크인·수하물 위탁</div></div>
+          <div class="rstep"><div class="t">09:50</div><div class="l">라멘도장 아침·면세</div></div>
+          <div class="rstep"><div class="t">11:30</div><div class="l">RF351 이륙→청주</div></div>
+        </div>
+      </div>`;
+  } else {
+    sp.innerHTML = '';
+  }
+
+  // Per-day SVG Map
+  const mapPts = stops.filter(s => s.lat && s.lng);
+  buildSvgRouteMap('day-svg-map', 'day-map-popup', 'day-map-legend', [{
+    day: d.day,
+    label: `${d.label}${d.day===4 ? (day4Plan==='A'?' · A안 오타루':' · B안 시내+모이와') : ''}`,
+    color: d.color,
+    pts: mapPts
+  }], 900, 340);
+
+  document.getElementById('day-map-caption').textContent = `${d.label} 이동 동선 · 주요 지점 ${mapPts.length}곳 (핀 클릭 시 사진 표시)`;
+  document.getElementById('day-gmaps-link').href = (d.day === 4 && day4Plan === 'B') ? d.gmaps_url_b : d.gmaps_url;
+
+  document.getElementById('day-header-box').innerHTML = `
+    <div class="day-banner" style="border-left:5px solid ${d.color}">
+      <div>
+        <h2>${d.label} — ${d.title}</h2>
+        <div class="sub">${d.summary}</div>
+      </div>
+      <div class="hotel-chip">🏨 ${d.hotel}</div>
+    </div>`;
+
+  const statusClass = st => ['결제 완료','예약 완료','확정','숙박포함','투어포함','포함'].includes(st) ? 'ok' : ['주의','확인필요'].includes(st) ? 'danger' : ['미정','변동 가능'].includes(st) ? 'warn' : 'pri';
+
+  document.getElementById('day-timeline').innerHTML = stops.map((s, idx) => {
+    const memoTxt = memos[s.id] || '';
+    const mapQ = encodeURIComponent(s.title.replace(/\[[AB]안\]\s*/, '') + ' 삿포로');
+    return `
+      <div class="stop-wrap">
+        ${idx > 0 ? `<div class="transit-pill-row"><span class="transit-pill">🧭 ${s.transit || '이동'} &rsaquo;</span></div>` : ''}
+        <div class="stop-card">
+          <div class="stop-num" style="background:${d.color}">${idx + 1}</div>
+          <div>
+            <div class="stop-top">
+              <span class="stop-time">${s.time}${s.end ? ' ~ ' + s.end : ''}</span>
+              <span class="badge">${s.cat}</span>
+              <span class="badge ${statusClass(s.status)}">${s.status}</span>
+              ${s.cost && s.cost !== '¥0' ? `<span class="badge">${s.cost}</span>` : ''}
+            </div>
+            <h3 class="stop-title">${s.title}</h3>
+            <p class="stop-desc">${s.desc}</p>
+            ${s.tip ? `<div class="stop-tip">💡 ${s.tip}</div>` : ''}
+            ${memoTxt ? `<div class="stop-tip" style="border-color:#F59E0B;background:#FFFBEB;">📝 <b>내 메모:</b> ${memoTxt}</div>` : ''}
+            <div class="stop-actions">
+              <button class="mini-btn ${memoTxt ? 'has-memo' : ''}" onclick="openMemo('${s.id}', '${s.title.replace(/'/g,"\\'")}')">📝 ${memoTxt ? '메모 수정' : '메모 추가'}</button>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener">📍 구글맵</a>
+            </div>
+          </div>
+          <img class="stop-thumb" src="${s.img}" referrerpolicy="no-referrer" alt="${s.title}" onclick="openLightbox('${s.img}')" />
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// TIMETABLE
+function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function renderTimetable() {
+  const startH = 6, endH = 22;
+  let html = `<div class="tt-head" style="border-left:none;"><div class="d">시간</div></div>`;
+  DAYS.forEach(d => { html += `<div class="tt-head"><div class="d" style="color:${d.color}">${d.short}</div><div class="h">🏨 ${d.hotel.split(' ')[0]}</div></div>`; });
+  let axis = '';
+  for (let h = startH; h < endH; h++) axis += `<div class="tt-hour-lbl" style="top:${(h - startH) * 60}px">${String(h).padStart(2,'0')}:00</div>`;
+  html += `<div class="tt-axis">${axis}</div>`;
+  DAYS.forEach(d => {
+    const stops = getActiveDayStops(d);
+    let blocks = '';
+    stops.forEach(s => {
+      const st = Math.max(startH * 60, toMin(s.time));
+      const en = s.end ? Math.min(endH * 60, toMin(s.end)) : Math.min(endH * 60, st + 50);
+      const top = st - startH * 60, h = Math.max(36, en - st);
+      blocks += `
+        <div class="tt-block" style="top:${top}px;height:${h}px;background:${d.pastel};border-left-color:${d.color};"
+          onclick="openMemo('${s.id}', '${d.short} ${s.time} ${s.title.replace(/'/g,"\\'")}')">
+          <div class="bt" style="color:${d.color}">${s.time}${memos[s.id]?' 📝':''}</div>
+          <div class="bn">${s.title}</div>
+        </div>`;
+    });
+    html += `<div class="tt-col">${blocks}</div>`;
+  });
+  document.getElementById('timetable-grid').innerHTML = html;
+}
+
+// SHOP
+function filterShop(store, btn) {
+  currentShopStore = store;
+  document.querySelectorAll('#shop-store-pills .day-pill').forEach(p => { p.classList.remove('active'); p.style.background = ''; });
+  if (btn) { btn.classList.add('active'); btn.style.background = 'var(--primary)'; }
+  renderShop();
+}
+function toggleShopItem(id) {
+  shopChecked[id] = !shopChecked[id];
+  lsSet('sp26_shop_checked', shopChecked);
+  renderShop();
+}
+function renderShop() {
+  const q = (document.getElementById('shop-search').value || '').trim().toLowerCase();
+  const sort = document.getElementById('shop-sort').value;
+  let list = SHOP.filter(it => {
+    if (currentShopStore !== 'all' && it.store !== currentShopStore) return false;
+    if (sort === 'unchecked' && shopChecked[it.id]) return false;
+    if (q && !`${it.name_ko} ${it.name_ja} ${it.store_label} ${it.cheapest} ${it.where} ${it.review}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (sort === 'low') list.sort((a,b) => a.price_yen - b.price_yen);
+  if (sort === 'high') list.sort((a,b) => b.price_yen - a.price_yen);
+
+  let cCnt = 0, cYen = 0;
+  SHOP.forEach(it => { if (shopChecked[it.id]) { cCnt++; cYen += it.price_yen; } });
+  document.getElementById('cart-count').textContent = `${cCnt}개`;
+  document.getElementById('cart-total-cnt').textContent = SHOP.length;
+  document.getElementById('cart-yen').textContent = `¥${cYen.toLocaleString()}`;
+  document.getElementById('cart-krw').textContent = `약 ₩${Math.round(cYen * BUDGET.rate).toLocaleString()}`;
+
+  document.getElementById('shop-grid').innerHTML = list.map(it => {
+    const chk = !!shopChecked[it.id];
+    const krw = Math.round(it.price_yen * BUDGET.rate).toLocaleString();
+    return `
+      <article class="shop-card ${chk ? 'checked' : ''}">
+        <div class="shop-card-top">
+          <div class="shop-img-wrap" onclick="openLightbox('${it.img}')">
+            <img src="${it.img}" referrerpolicy="no-referrer" alt="${it.name_ko}" loading="lazy" />
+          </div>
+          <div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="badge pri">${it.store_label}</span>
+              <span class="badge">${it.tag}</span>
+            </div>
+            <div style="font-weight:800;font-size:14.5px;line-height:1.3;">${it.name_ko}</div>
+            <div class="shop-ja">${it.name_ja}</div>
+            <div class="shop-price">¥${it.price_yen.toLocaleString()} <span>(약 ₩${krw})</span></div>
+            <div style="font-size:11.5px;color:var(--muted);">${it.price_note}</div>
+          </div>
+        </div>
+        <div class="shop-body">
+          <div class="cheap-box">🔥 제일 싼 곳: ${it.cheapest}</div>
+          <div class="where-box">📍 <strong>판매처 · 동선:</strong> ${it.where}</div>
+          <div class="review-box">💬 ${it.review}</div>
+        </div>
+        <div class="shop-foot">
+          <label class="check-label">
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleShopItem(${it.id})" />
+            ${chk ? '구매 완료 ✓' : '구매 체크'}
+          </label>
+          <a class="mini-btn" href="https://www.google.com/search?q=${encodeURIComponent(it.name_ja + ' 価格')}" target="_blank" rel="noopener">🔍 시세검색</a>
+        </div>
+      </article>`;
+  }).join('') || `<div class="card" style="padding:28px;text-align:center;color:var(--muted);grid-column:1/-1;">검색 조건에 맞는 상품이 없습니다.</div>`;
+}
+
+// FOOD
+function filterFood(area, btn) {
+  currentFoodArea = area;
+  document.querySelectorAll('#food-area-pills .day-pill').forEach(p => { p.classList.remove('active'); p.style.background = ''; });
+  if (btn) { btn.classList.add('active'); btn.style.background = 'var(--primary)'; }
+  renderFood();
+}
+function renderFood() {
+  const list = FOOD.filter(f => currentFoodArea === 'all' || f.area === currentFoodArea);
+  document.getElementById('food-grid').innerHTML = list.map(f => `
+    <article class="food-card">
+      <img class="food-img" src="${f.img}" referrerpolicy="no-referrer" alt="${f.name}" loading="lazy" onclick="openLightbox('${f.img}')" style="cursor:zoom-in" />
+      <div class="food-body">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <span class="badge pri">${f.area}</span>
+          <span class="badge">${f.cat}</span>
+          ${f.badges.map(b => `<span class="badge ${b.includes('휴무')||b.includes('불가')?'danger':'ok'}">${b}</span>`).join('')}
+        </div>
+        <h3>${f.name}</h3>
+        <div style="font-size:12.5px;font-weight:700;color:var(--primary);">📅 ${f.day}</div>
+        <div style="font-size:12.5px;color:#334155;">🍽️ ${f.menu}</div>
+        <div style="font-size:12px;color:var(--muted);">⏰ ${f.hours}</div>
+        <div class="stop-tip" style="margin:4px 0;">${f.tip}</div>
+        <div style="display:flex;gap:6px;margin-top:auto;padding-top:6px;">
+          <a class="mini-btn" href="${f.map}" target="_blank" rel="noopener">📍 구글맵</a>
+          <a class="mini-btn" href="${f.link}" target="_blank" rel="noopener">🔗 공식/타베로그</a>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+// BUDGET
+function driveFileUrl(id) { return `https://drive.google.com/file/d/${id}/view`; }
+function drivePreviewUrl(id) { return `https://drive.google.com/file/d/${id}/preview`; }
+function openPdfModal(id, title) {
+  const url = driveFileUrl(id);
+  const pUrl = drivePreviewUrl(id);
+  document.getElementById('info-modal-title').textContent = '📄 ' + title;
+  document.getElementById('info-modal-body').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <a class="gmap-btn" href="${url}" target="_blank" rel="noopener">↗ 구글 드라이브 새 탭에서 열기</a>
+      <button class="mini-btn" style="padding:7px 12px;" onclick="copyDriveLink('${url}', this)">📋 링크 복사</button>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#F8FAFC;height:420px;">
+      <iframe src="${pUrl}" style="width:100%;height:100%;border:0;" allow="autoplay"></iframe>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:7px;">※ 미리보기 환경에서 드라이브 로그인이 필요하면 상단 <b>새 탭에서 열기</b> 또는 <b>링크 복사</b>를 이용해 주세요.</div>
+  `;
+  document.getElementById('info-modal').classList.add('open');
+}
+function copyDriveLink(url, btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => { btn.textContent = '✅ 복사 완료!'; setTimeout(() => btn.textContent = '📋 링크 복사', 1800); });
+  } else {
+    prompt('아래 링크를 복사해 브라우저에 붙여넣으세요:', url);
+  }
+}
+function renderDocPills(docs) {
+  if (!docs || !docs.length) return '<span style="color:var(--muted);font-size:11.5px;">-</span>';
+  return `<div style="display:flex;gap:5px;flex-wrap:wrap;">` + docs.map(d =>
+    `<button class="mini-btn" style="background:var(--primary-soft);color:var(--primary);" onclick="openPdfModal('${d.id}','${d.label.replace(/'/g,"\\'")}')">📄 ${d.label}</button>`
+  ).join('') + `</div>`;
+}
+function renderBudget() {
+  document.getElementById('budget-confirmed-body').innerHTML = BUDGET.confirmed_items.map(it => `
+    <tr>
+      <td><span class="badge">${it.cat}</span></td>
+      <td><strong>${it.name}</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${it.note}</div></td>
+      <td>${it.krw ? `₩${it.krw.toLocaleString()}` : `¥${it.jpy.toLocaleString()} <div style="color:var(--muted);font-size:11.5px;">(약 ₩${Math.round(it.jpy*BUDGET.rate).toLocaleString()})</div>`}</td>
+      <td><span class="badge ${it.status.includes('완료')?'ok':'warn'}">${it.status}</span></td>
+      <td>${renderDocPills(it.docs)}</td>
+    </tr>`).join('');
+  document.getElementById('budget-local-body').innerHTML = BUDGET.local_items.map(it => `
+    <tr>
+      <td><span class="badge">${it.cat}</span></td>
+      <td><strong>${it.name}</strong></td>
+      <td>${it.min === it.max ? `¥${it.min.toLocaleString()}` : `¥${it.min.toLocaleString()}~${it.max.toLocaleString()}`}</td>
+      <td><span class="badge ${it.status.includes('완료')?'ok':it.status.includes('필수')?'danger':'warn'}">${it.status}</span></td>
+      <td><div style="color:var(--muted);font-size:12px;margin-bottom:${it.docs&&it.docs.length?'5px':'0'};">${it.note}</div>${it.docs&&it.docs.length?renderDocPills(it.docs):''}</td>
+    </tr>`).join('');
+  document.getElementById('drive-docs-grid').innerHTML = (BUDGET.drive_docs || []).map(doc => `
+    <div onclick="openPdfModal('${doc.id}','${doc.name.replace(/'/g,"\\'")}')"
+      style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:#FAFBFD;color:var(--text);">
+      <div style="min-width:0;">
+        <div style="font-size:11px;font-weight:800;color:var(--primary);">${doc.group} · ${doc.type}</div>
+        <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${doc.name}</div>
+      </div>
+      <span class="badge pri" style="flex-shrink:0;">열기 ↗</span>
+    </div>`).join('');
+}
+
+// MODALS
+function openMemo(id, title) {
+  activeMemoId = id;
+  document.getElementById('memo-title').textContent = '📝 ' + title;
+  document.getElementById('memo-input').value = memos[id] || '';
+  document.getElementById('memo-modal').classList.add('open');
+}
+function saveMemo() {
+  if (!activeMemoId) return;
+  const v = document.getElementById('memo-input').value.trim();
+  if (v) memos[activeMemoId] = v; else delete memos[activeMemoId];
+  lsSet('sp26_memos', memos);
+  closeModal('memo-modal');
+  renderDay(currentDay);
+  if (currentSchedView === 'tt') renderTimetable();
+}
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-modal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function toggleCheck(id) { checklistDone[id] = !checklistDone[id]; lsSet('sp26_checklist', checklistDone); openInfoModal('checklist'); }
+
+function openInfoModal(type) {
+  const titleEl = document.getElementById('info-modal-title');
+  const bodyEl = document.getElementById('info-modal-body');
+  if (type === 'flight') {
+    titleEl.textContent = '✈️ 항공편 & 핵심 교통 요약';
+    bodyEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="where-box"><strong>출국 (12/14 월)</strong><br>음성역 10:07 무궁화호 1182 → 청주공항역 10:33<br>에어로케이 RF356: 청주 13:30 → 신치토세 16:00 (위탁 15kg)</div>
+        <div class="where-box"><strong>귀국 (12/18 금)</strong><br>삿포로역 08:02 JR 특별쾌속 30호 → 신치토세 08:37<br>에어로케이 RF351: 신치토세 11:30 → 청주 14:45 → 음성 귀가</div>
+        <div class="where-box"><strong>조잔케이 갓파라이너 (예약·결제 완료)</strong><br>가는편: 12/16 15:00 호쿠렌빌딩 앞 노상 27번 → 15:56 유노마치 (¥1,460)<br>오는편: 12/17 09:54 유노마치 → 11:03 삿포로역 (¥1,460)</div>
+      </div>`;
+  } else if (type === 'hotel') {
+    titleEl.textContent = '🏨 확정 숙소 3곳 (전체 유지 확정)';
+    bodyEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="where-box"><strong>1. 호텔 마이스테이스 삿포로 스테이션 (12/14~16 · 2박)</strong><br>삿포로역 북출구 도보 2~3분 · 조식 1인 포함 · ₩169,036 결제완료 (현장 숙박세 ¥600)</div>
+        <div class="where-box"><strong>2. 조잔케이 온천 하나모미지 (12/16~17 · 1박)</strong><br>유노마치 정류장 도보 1분 · 조/석식 가이세키 포함 · ¥23,750 결제완료<br>전세탕 '가쿠유' 12/16 19:45~20:45 확정 (현장 ¥2,200 + 세금 ¥550)</div>
+        <div class="where-box"><strong>3. KOKO 호텔 삿포로 에키마에 (12/17~18 · 1박)</strong><br>지하보도 8번 출구 도보 1분 · 조식 미포함 · ¥8,378 클룩 결제완료 (현장 숙박세 ¥300)</div>
+      </div>`;
+  } else if (type === 'checklist') {
+    titleEl.textContent = '✅ 출발 전 필수 체크리스트';
+    bodyEl.innerHTML = CHECKLIST_INIT.map(c => `
+      <label style="display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:${c.urgent?'#FEF2F2':'#F8FAFC'};border:1px solid ${c.urgent?'#FECACA':'var(--border)'};cursor:pointer;">
+        <input type="checkbox" ${checklistDone[c.id]?'checked':''} onchange="toggleCheck('${c.id}')" style="margin-top:3px;width:16px;height:16px;accent-color:var(--primary);" />
+        <span style="${checklistDone[c.id]?'text-decoration:line-through;opacity:.6;':''}">${c.text}</span>
+      </label>`).join('');
+  }
+  document.getElementById('info-modal').classList.add('open');
+}
+
+// INIT
+window.addEventListener('DOMContentLoaded', () => {
+  renderAllMapCards();
+  renderAllSvgMap(0);
+  renderShop();
+  renderFood();
+  renderBudget();
+});
+</script>
+</body>
+</html>
