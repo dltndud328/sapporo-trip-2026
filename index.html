@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>2026 삿포로 4박 5일 맞춤 여행 웹앱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root {
   --bg: #F6F7FB;
@@ -128,16 +130,30 @@ img { display: block; max-width: 100%; }
   background: #DCEBFA;
 }
 .svg-map-stage {
-  position: relative; width: 100%; height: 420px; overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #E7F2FD 0%, #D4E6F9 100%);
-  user-select: none;
+  position: relative; width: 100%; height: 430px; overflow: hidden;
+  background: #DCEBFA;
 }
-.svg-map-stage.compact { height: 320px; }
+.svg-map-stage.compact { height: 340px; }
 @media (max-width: 680px) {
-  .svg-map-stage { height: 340px; }
-  .svg-map-stage.compact { height: 270px; }
+  .svg-map-stage { height: 360px; }
+  .svg-map-stage.compact { height: 290px; }
 }
 .svg-map-stage svg { width: 100%; height: 100%; display: block; }
+.real-map-canvas { width: 100%; height: 100%; z-index: 1; }
+.lf-pin {
+  width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.32);
+}
+.lf-lbl {
+  background: rgba(255,255,255,0.94); border: 1px solid #CBD5E1; border-radius: 6px;
+  padding: 1px 6px; font-size: 11px; font-weight: 800; color: #1E293B;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12); white-space: nowrap;
+}
+.leaflet-popup-content { margin: 10px 11px; min-width: 215px; }
+.lf-pop-img { width: 100%; height: 115px; object-fit: cover; border-radius: 9px; margin-bottom: 7px; background: #E2E8F0; }
+.lf-pop-title { font-weight: 800; font-size: 13.5px; color: #141B2D; margin-bottom: 2px; }
+.lf-pop-meta { font-size: 12px; color: #647087; margin-bottom: 6px; }
 .map-pin-g { cursor: pointer; transition: transform .15s ease; }
 .map-pin-g:hover circle.pin-bg { filter: brightness(1.12); }
 .map-popup-card {
@@ -609,9 +625,101 @@ let shopChecked = lsGet('sp26_shop_checked', {});
 let checklistDone = lsGet('sp26_checklist', {});
 
 // =========================================================================
-// ZERO-DEPENDENCY INTERACTIVE SVG ROUTE MAP ENGINE (ALWAYS RENDERS!)
+// REAL INTERACTIVE LEAFLET MAP (WITH OFFLINE SVG FALLBACK)
 // =========================================================================
+window._lfMaps = window._lfMaps || {};
+window._lfLayers = window._lfLayers || {};
+
+function renderRealLeafletMap(svgId, legendId, routeGroups) {
+  if (typeof L === 'undefined') return false;
+  const svg = document.getElementById(svgId);
+  const stage = svg.parentElement;
+  const mapDivId = svgId + '-lf';
+  let mapDiv = document.getElementById(mapDivId);
+  if (!mapDiv) {
+    svg.style.display = 'none';
+    mapDiv = document.createElement('div');
+    mapDiv.id = mapDivId;
+    mapDiv.className = 'real-map-canvas';
+    stage.insertBefore(mapDiv, svg);
+  }
+  let map = window._lfMaps[mapDivId];
+  if (!map) {
+    map = L.map(mapDivId, { zoomControl: true, scrollWheelZoom: false }).setView([43.068, 141.35], 11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19,
+      subdomains: 'abcd'
+    }).addTo(map);
+    window._lfMaps[mapDivId] = map;
+    window._lfLayers[mapDivId] = [];
+  }
+  window._lfLayers[mapDivId].forEach(l => map.removeLayer(l));
+  window._lfLayers[mapDivId] = [];
+
+  const bounds = [];
+  routeGroups.forEach(g => {
+    const coords = [];
+    g.pts.forEach((pt, idx) => {
+      if (!pt.lat || !pt.lng) return;
+      coords.push([pt.lat, pt.lng]);
+      bounds.push([pt.lat, pt.lng]);
+      const badgeTxt = routeGroups.length > 1 ? `D${g.day}` : `${idx + 1}`;
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="lf-pin" style="background:${g.color}">${badgeTxt}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const mapQ = encodeURIComponent((pt.title || '').replace(/\[[AB]안\]\s*/, '') + ' 삿포로');
+      const popupHtml = `
+        <img class="lf-pop-img" src="${pt.img}" referrerpolicy="no-referrer" alt="${pt.title}" onclick="openLightbox('${pt.img}')" style="cursor:zoom-in;" />
+        <div style="font-size:11px;font-weight:800;color:${g.color};">${g.label} · ${pt.time || ''}</div>
+        <div class="lf-pop-title">${pt.title}</div>
+        <div class="lf-pop-meta">${pt.transit || ''} ${pt.cost ? '· ' + pt.cost : ''}</div>
+        <a class="mini-btn" style="background:var(--primary-soft);color:var(--primary);" href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener">📍 구글맵에서 보기</a>
+      `;
+      const m = L.marker([pt.lat, pt.lng], { icon }).bindPopup(popupHtml);
+      if (pt.short_name) {
+        m.bindTooltip(pt.short_name, {
+          permanent: routeGroups.length === 1,
+          direction: 'bottom',
+          offset: [0, 12],
+          className: 'lf-lbl'
+        });
+      }
+      m.addTo(map);
+      window._lfLayers[mapDivId].push(m);
+    });
+    if (coords.length > 1) {
+      const bgLine = L.polyline(coords, { color: '#ffffff', weight: 6, opacity: 0.85 }).addTo(map);
+      const fgLine = L.polyline(coords, { color: g.color, weight: 3.5, opacity: 0.92, dashArray: '7, 7' }).addTo(map);
+      window._lfLayers[mapDivId].push(bgLine, fgLine);
+    }
+  });
+
+  if (bounds.length > 1) {
+    map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+  } else if (bounds.length === 1) {
+    map.setView(bounds[0], 14);
+  }
+  setTimeout(() => map.invalidateSize(), 120);
+
+  const leg = document.getElementById(legendId);
+  if (leg) {
+    leg.innerHTML = routeGroups.map(g => `
+      <span style="display:inline-flex;align-items:center;gap:5px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:${g.color};display:inline-block;"></span>
+        ${g.label}
+      </span>`).join('');
+  }
+  return true;
+}
+
 function buildSvgRouteMap(svgId, popupId, legendId, routeGroups, W, H) {
+  try {
+    if (renderRealLeafletMap(svgId, legendId, routeGroups)) return;
+  } catch (e) { console.warn('Leaflet fallback to SVG:', e); }
   const svg = document.getElementById(svgId);
   const pop = document.getElementById(popupId);
   const leg = document.getElementById(legendId);
@@ -797,6 +905,9 @@ function switchTab(tab) {
   document.querySelectorAll('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'schedule') renderDay(currentDay);
+  setTimeout(() => {
+    Object.values(window._lfMaps || {}).forEach(m => { try { m.invalidateSize(); } catch {} });
+  }, 120);
 }
 
 // ALL MAP
