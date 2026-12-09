@@ -645,11 +645,10 @@ function renderRealLeafletMap(svgId, legendId, routeGroups) {
   }
   let map = window._lfMaps[mapDivId];
   if (!map) {
-    map = L.map(mapDivId, { zoomControl: true, scrollWheelZoom: false }).setView([43.068, 141.35], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    map = L.map(mapDivId, { zoomControl: true, scrollWheelZoom: false, attributionControl: false }).setView([43.068, 141.35], 11);
+    L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}', {
       maxZoom: 19,
-      subdomains: 'abcd'
+      subdomains: ['0', '1', '2', '3']
     }).addTo(map);
     window._lfMaps[mapDivId] = map;
     window._lfLayers[mapDivId] = [];
