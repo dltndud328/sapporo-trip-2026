@@ -1183,34 +1183,18 @@ function renderFood() {
 
 // BUDGET
 function driveFileUrl(id) { return `https://drive.google.com/file/d/${id}/view`; }
-function drivePreviewUrl(id) { return `https://drive.google.com/file/d/${id}/preview`; }
-function openPdfModal(id, title) {
-  const url = driveFileUrl(id);
-  const pUrl = drivePreviewUrl(id);
-  document.getElementById('info-modal-title').textContent = '📄 ' + title;
-  document.getElementById('info-modal-body').innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-      <a class="gmap-btn" href="${url}" target="_blank" rel="noopener">↗ 구글 드라이브 새 탭에서 열기</a>
-      <button class="mini-btn" style="padding:7px 12px;" onclick="copyDriveLink('${url}', this)">📋 링크 복사</button>
-    </div>
-    <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#F8FAFC;height:420px;">
-      <iframe src="${pUrl}" style="width:100%;height:100%;border:0;" allow="autoplay"></iframe>
-    </div>
-    <div style="font-size:11.5px;color:var(--muted);margin-top:7px;">※ 미리보기 환경에서 드라이브 로그인이 필요하면 상단 <b>새 탭에서 열기</b> 또는 <b>링크 복사</b>를 이용해 주세요.</div>
-  `;
-  document.getElementById('info-modal').classList.add('open');
-}
-function copyDriveLink(url, btn) {
+function copyDriveLink(url, btn, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(() => { btn.textContent = '✅ 복사 완료!'; setTimeout(() => btn.textContent = '📋 링크 복사', 1800); });
+    navigator.clipboard.writeText(url).then(() => { btn.textContent = '✅'; setTimeout(() => btn.textContent = '📋', 1500); });
   } else {
-    prompt('아래 링크를 복사해 브라우저에 붙여넣으세요:', url);
+    prompt('아래 링크를 복사하세요:', url);
   }
 }
 function renderDocPills(docs) {
   if (!docs || !docs.length) return '<span style="color:var(--muted);font-size:11.5px;">-</span>';
   return `<div style="display:flex;gap:5px;flex-wrap:wrap;">` + docs.map(d =>
-    `<button class="mini-btn" style="background:var(--primary-soft);color:var(--primary);" onclick="openPdfModal('${d.id}','${d.label.replace(/'/g,"\\'")}')">📄 ${d.label}</button>`
+    `<a class="mini-btn" style="background:var(--primary-soft);color:var(--primary);" href="${driveFileUrl(d.id)}" target="_blank" rel="noopener">📄 ${d.label} ↗</a>`
   ).join('') + `</div>`;
 }
 function renderBudget() {
@@ -1230,15 +1214,21 @@ function renderBudget() {
       <td><span class="badge ${it.status.includes('완료')?'ok':it.status.includes('필수')?'danger':'warn'}">${it.status}</span></td>
       <td><div style="color:var(--muted);font-size:12px;margin-bottom:${it.docs&&it.docs.length?'5px':'0'};">${it.note}</div>${it.docs&&it.docs.length?renderDocPills(it.docs):''}</td>
     </tr>`).join('');
-  document.getElementById('drive-docs-grid').innerHTML = (BUDGET.drive_docs || []).map(doc => `
-    <div onclick="openPdfModal('${doc.id}','${doc.name.replace(/'/g,"\\'")}')"
-      style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:#FAFBFD;color:var(--text);">
+  document.getElementById('drive-docs-grid').innerHTML = (BUDGET.drive_docs || []).map(doc => {
+    const u = driveFileUrl(doc.id);
+    return `
+    <a href="${u}" target="_blank" rel="noopener"
+      style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:#FAFBFD;color:var(--text);">
       <div style="min-width:0;">
         <div style="font-size:11px;font-weight:800;color:var(--primary);">${doc.group} · ${doc.type}</div>
         <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${doc.name}</div>
       </div>
-      <span class="badge pri" style="flex-shrink:0;">열기 ↗</span>
-    </div>`).join('');
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+        <button class="mini-btn" style="padding:4px 7px;" onclick="copyDriveLink('${u}', this, event)" title="링크 복사">📋</button>
+        <span class="badge pri">바로열기 ↗</span>
+      </div>
+    </a>`;
+  }).join('');
 }
 
 // MODALS
