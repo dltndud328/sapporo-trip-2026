@@ -506,8 +506,8 @@ img { display: block; max-width: 100%; }
       </div>
     </div>
     <div class="food-grid" id="food-grid"></div>
-    <details id="food-spare" style="margin-top:18px;background:#F8FAFC;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;">
-      <summary style="cursor:pointer;font-weight:800;font-size:13.5px;color:#475569;">📁 <span id="food-spare-count">예비 후보 (7곳)</span> · 눌러서 펼치기</summary>
+    <details id="food-spare" ontoggle="document.getElementById('food-spare-hint').textContent = this.open ? '눌러서 접기' : '눌러서 펼치기'" style="margin-top:18px;background:#F8FAFC;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;">
+      <summary style="cursor:pointer;font-weight:800;font-size:13.5px;color:#475569;">📁 <span id="food-spare-count">예비 후보 (7곳)</span> · <span id="food-spare-hint">눌러서 펼치기</span></summary>
       <div class="food-grid" id="food-spare-grid" style="margin-top:12px;"></div>
     </details>
   </section>
