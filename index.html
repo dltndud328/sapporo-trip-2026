@@ -89,7 +89,7 @@ img { display: block; max-width: 100%; }
   background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
   border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
 }
-.bottom-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.bottom-nav-inner { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
 .bnav-btn {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 5px 2px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted);
@@ -204,6 +204,19 @@ img { display: block; max-width: 100%; }
   padding: 13px 14px; display: grid; grid-template-columns: 32px 1fr 116px; gap: 12px;
   align-items: start; box-shadow: var(--shadow-sm);
 }
+/* 쇼핑 시간 카드 강조 — 그날 테마 색 굵은 테두리 (색은 renderDay에서 인라인 지정) */
+.stop-card.shop-highlight {
+  border-width: 3px; border-style: solid; position: relative;
+  box-shadow: 0 8px 22px rgba(20,27,45,0.14);
+}
+.stop-card.shop-highlight .stop-title { font-size: 15.5px; }
+.shop-flag {
+  position: absolute; top: -11px; right: 14px; z-index: 2;
+  font-size: 10.5px; font-weight: 800; color: #fff; padding: 1px 9px;
+  border-radius: 999px; letter-spacing: 0.02em; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+.shop-legend { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--muted); margin: -2px 0 10px; flex-wrap: wrap; }
+.shop-legend .dot { width: 22px; height: 10px; border-radius: 3px; display: inline-block; background: linear-gradient(90deg,#4F5DF5,#0EA5E9,#F59E0B,#8B5CF6,#10B981); }
 @media (max-width: 560px) { .stop-card { grid-template-columns: 28px 1fr 86px; gap: 9px; padding: 11px; } }
 .stop-num {
   width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 12.5px;
@@ -269,6 +282,11 @@ img { display: block; max-width: 100%; }
 .tt-block .bt { font-weight: 800; font-size: 10.5px; }
 .tt-block .bn { font-weight: 700; line-height: 1.25; margin-top: 1px; }
 
+.tt-block.shop-highlight {
+  border-style: solid; border-width: 2.5px; border-left-width: 5px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.16); font-weight: 800;
+}
+
 /* Shopping */
 .shop-tip-banner { background: linear-gradient(135deg, #EEF0FF, #E0F2FE); border: 1px solid #C7D2FE; border-radius: 15px; padding: 13px 15px; margin-bottom: 13px; }
 .shop-tip-banner h3 { margin: 0 0 6px; font-size: 14.5px; }
@@ -329,6 +347,41 @@ img { display: block; max-width: 100%; }
 .btn-cancel { padding: 9px 16px; border-radius: 10px; background: var(--surface-2); color: var(--text); font-weight: 700; }
 .btn-save { padding: 9px 18px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; }
 .lightbox-img { max-width: 92vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+
+/* Conversation (일본어·영어 회화) */
+.convo-tip { background: linear-gradient(135deg,#EEF0FF,#E0F2FE); border:1px solid #C7D2FE; border-radius:15px; padding:13px 15px; margin-bottom:13px; }
+.convo-tip h3 { margin:0 0 8px; font-size:15px; }
+.convo-caution { margin-top:9px; font-size:12px; color:#3730A3; background:rgba(255,255,255,0.78); border-radius:9px; padding:7px 10px; line-height:1.5; }
+.convo-count { font-size:12.5px; color:var(--muted); font-weight:600; margin:0 0 10px; }
+.convo-count b { color:var(--primary); }
+.convo-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
+.convo-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:13px 14px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; gap:8px; }
+.convo-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.convo-no { width:22px; height:22px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.convo-ko { font-size:14.5px; font-weight:800; line-height:1.45; color:var(--text); }
+.convo-ja { font-size:18.5px; font-weight:800; line-height:1.4; color:#111827; word-break:keep-all; }
+.convo-kr { display:flex; gap:7px; align-items:flex-start; font-size:13px; font-weight:700; color:var(--primary); background:var(--primary-soft); border-radius:9px; padding:6px 9px; line-height:1.45; }
+.convo-kr .kr-label { font-size:10.5px; font-weight:800; color:#6366F1; background:#fff; border-radius:5px; padding:1px 5px; flex-shrink:0; margin-top:2px; }
+.convo-en { font-size:13px; color:#3B465E; line-height:1.45; }
+.convo-note { font-size:11.8px; color:#4B5563; background:#F8FAFC; border-left:3px solid var(--warn); padding:5px 8px; border-radius:0 8px 8px 0; line-height:1.5; }
+.convo-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; }
+.cbtn { display:inline-flex; align-items:center; gap:4px; font-size:11.8px; font-weight:700; padding:6px 10px; border-radius:9px; }
+.cbtn.speak { background:var(--primary-soft); color:var(--primary); }
+.cbtn.speak:hover { background:var(--primary); color:#fff; }
+.cbtn.big { background:var(--text); color:#fff; }
+.cbtn.big:hover { background:#293246; }
+.convo-empty { grid-column:1/-1; text-align:center; padding:34px 16px; background:var(--surface); border:1px dashed var(--border); border-radius:16px; color:var(--muted); font-size:13.5px; line-height:1.6; }
+.convo-empty b { color:var(--text); }
+.big-modal { max-width:620px; }
+.big-ko { font-size:13.5px; font-weight:800; color:var(--muted); }
+.big-ja { font-size:clamp(26px, 6.4vw, 42px); font-weight:800; line-height:1.32; margin:10px 0 9px; word-break:keep-all; }
+.big-kr { display:block; font-size:clamp(15px, 3.4vw, 18px); font-weight:800; color:var(--primary); background:var(--primary-soft); border-radius:10px; padding:8px 11px; line-height:1.45; }
+.big-en { margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); font-size:clamp(17px, 4vw, 22px); font-weight:800; color:#1E293B; line-height:1.35; }
+.big-note { margin-top:12px; font-size:12.5px; color:#334155; background:#F8FAFC; border-radius:10px; padding:8px 10px; line-height:1.5; }
+.big-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.convo-toast { position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:120; max-width:min(420px, calc(100% - 32px)); background:rgba(20,27,45,0.94); color:#fff; font-size:12.8px; font-weight:600; line-height:1.5; padding:10px 14px; border-radius:12px; box-shadow:var(--shadow-md); opacity:0; pointer-events:none; transition:opacity .18s ease; }
+.convo-toast.show { opacity:1; }
+@media (max-width:680px) { .convo-toast { bottom:88px; } .convo-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -360,6 +413,7 @@ img { display: block; max-width: 100%; }
       <button class="qchip" onclick="switchTab('food')">🍽️ 확정 5끼</button>
       <button class="qchip" onclick="openInfoModal('mounjaro')">💉 마운자로</button>
       <button class="qchip" onclick="switchTab('budget')">💰 확정 ₩930,973</button>
+      <button class="qchip" onclick="switchTab('convo')">🗣️ 일본어·영어 회화</button>
     </div>
   </div>
 </header>
@@ -371,6 +425,7 @@ img { display: block; max-width: 100%; }
     <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')">🛍️ 스토어별 구매리스트</button>
     <button class="nav-btn" data-tab="food" onclick="switchTab('food')">🍜 확정 5끼 · 맛집</button>
     <button class="nav-btn" data-tab="budget" onclick="switchTab('budget')">💰 비용 · 예약 · 면세</button>
+    <button class="nav-btn" data-tab="convo" onclick="switchTab('convo')">🗣️ 회화</button>
   </nav>
 </div>
 
@@ -420,6 +475,7 @@ img { display: block; max-width: 100%; }
         <button class="seg-btn" id="btn-view-tt" onclick="setSchedView('tt')">시간표</button>
       </div>
     </div>
+    <div class="shop-legend"><span class="dot"></span><span>🛍️ <b>쇼핑하는 시간</b>은 그날 테마 색 굵은 테두리로 강조됩니다.</span></div>
 
     <div id="sched-list-view">
       <div id="day-special-banner"></div>
@@ -440,7 +496,7 @@ img { display: block; max-width: 100%; }
 
     <div id="sched-tt-view" style="display:none;">
       <div class="alert-strip" style="background:var(--primary-soft);border-color:#C7D2FE;color:#312E81;">
-        <strong>✨ 5일 한눈에 시간표:</strong> 각 일정 블록을 클릭하면 바로 개인 메모를 남길 수 있습니다.
+        <strong>✨ 5일 한눈에 시간표:</strong> 각 일정 블록을 클릭하면 바로 개인 메모를 남길 수 있습니다. <b>쇼핑 시간</b>은 그날 테마 색 테두리로 굵게 표시됩니다.
       </div>
       <div class="tt-wrap">
         <div class="tt-grid" id="timetable-grid"></div>
@@ -624,6 +680,38 @@ img { display: block; max-width: 100%; }
     </div>
   </section>
 
+  <!-- TAB 6: 일본어·영어 회화 -->
+  <section id="tab-convo" class="section">
+    <div class="convo-tip">
+      <h3>🗣️ 현지에서 바로 쓰는 일본어 · 영어 회화</h3>
+      <div class="shop-tip-grid">
+        <div class="shop-tip-item"><strong>① 찾기:</strong> 한국어 뜻으로 검색 → 상황별 카테고리로 좁히기</div>
+        <div class="shop-tip-item"><strong>② 읽기:</strong> 한글 발음 표기 그대로 읽으면 통합니다</div>
+        <div class="shop-tip-item"><strong>③ 🔊 발음 듣기:</strong> 기기의 일본어·영어 음성으로 재생</div>
+        <div class="shop-tip-item"><strong>④ 📱 크게 보기:</strong> 직원에게 화면을 그대로 보여주기</div>
+      </div>
+      <div class="convo-caution">💡 발음 듣기는 휴대폰의 음성(TTS)을 씁니다. 일본어 음성이 없는 기기에서는 재생이 어색하거나 되지 않을 수 있으니, 그때는 <b>한글 발음</b>을 그대로 읽어 주세요. 직원에게는 <b>📱 크게 보기</b>로 일본어 화면을 보여주는 것이 가장 확실합니다.</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="day-pills" id="convo-cat-pills">
+        <button class="day-pill active" style="background:var(--primary)" onclick="filterConvo('all', this)">전체</button>
+        <button class="day-pill" onclick="filterConvo('transit', this)">🚆 교통·JR</button>
+        <button class="day-pill" onclick="filterConvo('hotel', this)">🏨 호텔·짐</button>
+        <button class="day-pill" onclick="filterConvo('shop', this)">🛍️ 쇼핑·면세</button>
+        <button class="day-pill" onclick="filterConvo('food', this)">🍽️ 식당·계산</button>
+        <button class="day-pill" onclick="filterConvo('etc', this)">🏪 편의점·기타</button>
+      </div>
+    </div>
+
+    <div class="shop-controls">
+      <input id="convo-search" class="search-input" type="search" placeholder="한국어·일본어·영어로 검색 (예: 면세, 짐, 계산, 온천, 温泉, ticket)..." oninput="renderConvo()" />
+    </div>
+
+    <div class="convo-count" id="convo-count"></div>
+    <div class="convo-grid" id="convo-grid"></div>
+  </section>
+
 </main>
 
 <!-- MOBILE BOTTOM NAV -->
@@ -634,8 +722,21 @@ img { display: block; max-width: 100%; }
     <button class="bnav-btn" data-tab="shop" onclick="switchTab('shop')"><span>🛍️</span><span>구매리스트</span></button>
     <button class="bnav-btn" data-tab="food" onclick="switchTab('food')"><span>🍜</span><span>맛집</span></button>
     <button class="bnav-btn" data-tab="budget" onclick="switchTab('budget')"><span>💰</span><span>비용</span></button>
+    <button class="bnav-btn" data-tab="convo" onclick="switchTab('convo')"><span>🗣️</span><span>회화</span></button>
   </div>
 </nav>
+
+<!-- CONVO BIG VIEW MODAL -->
+<div class="modal-bg" id="convo-big-modal" onclick="if(event.target===this)closeModal('convo-big-modal')">
+  <div class="modal big-modal">
+    <div class="modal-head">
+      <h3>📱 직원에게 보여주기</h3>
+      <button onclick="closeModal('convo-big-modal')" style="font-size:20px;color:var(--muted);">✕</button>
+    </div>
+    <div id="convo-big-body"></div>
+  </div>
+</div>
+<div class="convo-toast" id="convo-toast"></div>
 
 <!-- MEMO MODAL -->
 <div class="modal-bg" id="memo-modal" onclick="if(event.target===this)closeModal('memo-modal')">
@@ -1100,10 +1201,12 @@ function renderDay(dayNum) {
   document.getElementById('day-timeline').innerHTML = stops.map((s, idx) => {
     const memoTxt = memos[s.id] || '';
     const mapQ = encodeURIComponent(s.title.replace(/\[[AB]안\]\s*/, '') + ' 삿포로');
+    const isShop = isShopStop(s);
     return `
       <div class="stop-wrap">
         ${idx > 0 ? `<div class="transit-pill-row"><span class="transit-pill">🧭 ${s.transit || '이동'} &rsaquo;</span></div>` : ''}
-        <div class="stop-card">
+        <div class="stop-card${isShop ? ' shop-highlight' : ''}"${isShop ? ` style="border-color:${d.color};background:linear-gradient(180deg,#fff 0%, ${d.pastel} 100%);"` : ''}>
+          ${isShop ? `<span class="shop-flag" style="background:${d.color}">🛍️ 쇼핑 시간</span>` : ''}
           <div class="stop-num" style="background:${d.color}">${idx + 1}</div>
           <div>
             <div class="stop-top">
@@ -1127,6 +1230,12 @@ function renderDay(dayNum) {
   }).join('');
 }
 
+// 쇼핑 시간 판별 — 쇼핑 카테고리 + 쇼핑 일정(사카이마치도리 등)
+const SHOP_EXTRA_IDS = ['d4_8'];
+function isShopStop(s) {
+  return !!s && (s.cat === '쇼핑' || SHOP_EXTRA_IDS.indexOf(s.id) !== -1);
+}
+
 // TIMETABLE
 function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
 function tlab(s) { return s.time_label || s.time || ''; }
@@ -1144,10 +1253,11 @@ function renderTimetable() {
       const st = Math.max(startH * 60, toMin(s.time));
       const en = s.end ? Math.min(endH * 60, toMin(s.end)) : Math.min(endH * 60, st + 50);
       const top = st - startH * 60, h = Math.max(36, en - st);
+      const isShop = isShopStop(s);
       blocks += `
-        <div class="tt-block" style="top:${top}px;height:${h}px;background:${d.pastel};border-left-color:${d.color};"
+        <div class="tt-block${isShop ? ' shop-highlight' : ''}" style="top:${top}px;height:${h}px;background:${d.pastel};border-left-color:${d.color};${isShop ? `border:2.5px solid ${d.color};border-left-width:5px;` : ''}"
           onclick="openMemo('${s.id}', '${d.short} ${s.time} ${s.title.replace(/'/g,"\\'")}')">
-          <div class="bt" style="color:${d.color}">${tlab(s)}${memos[s.id]?' 📝':''}</div>
+          <div class="bt" style="color:${d.color}">${isShop ? '🛍️ ' : ''}${tlab(s)}${memos[s.id]?' 📝':''}</div>
           <div class="bn">${s.title}</div>
         </div>`;
     });
@@ -1403,8 +1513,227 @@ function openInfoModal(type) {
   document.getElementById('info-modal').classList.add('open');
 }
 
+// ===== 회화 (일본어·영어) =====
+const CONVO_CATS = { all: '전체', transit: '🚆 교통·JR', hotel: '🏨 호텔·짐', shop: '🛍️ 쇼핑·면세', food: '🍽️ 식당·계산', etc: '🏪 편의점·기타' };
+const PHRASES = [
+  // --- 교통·JR ---
+  { id: 't1', cat: 'transit', ko: '신치토세 공항에서 삿포로역까지 표 한 장 주세요.', ja: '新千歳空港から札幌駅までの切符を一枚ください。', kr: '신치토세쿠코-카라 삿포로에키마데노 깃푸오 이치마이 구다사이', en: 'One ticket from New Chitose Airport to Sapporo Station, please.', note: '자유석 기준 ¥1,230(2026-03-14 개정). 자동발매기·みどりの窓口 어디서나.' },
+  { id: 't2', cat: 'transit', ko: '지정석으로 주세요.', ja: '指定席でお願いします。', kr: '시테이세키데 오네가이시마스', en: 'A reserved seat, please.', note: '쾌속 에어포트 지정석은 u시트 +¥1,000. 짐이 많으면 편합니다.' },
+  { id: 't3', cat: 'transit', ko: '자유석 한 장 주세요.', ja: '自由席を一枚ください。', kr: '지유-세키오 이치마이 구다사이', en: 'One non-reserved seat, please.', note: '' },
+  { id: 't4', cat: 'transit', ko: '오타루까지 왕복으로 주세요.', ja: '小樽までの往復切符をください。', kr: '오타루마데노 오-후쿠깃푸오 구다사이', en: 'A round-trip ticket to Otaru, please.', note: '삿포로↔오타루 자유석 편도 ¥800 · 왕복 ¥1,600.' },
+  { id: 't5', cat: 'transit', ko: '오타루행은 몇 번 승강장에서 타나요?', ja: '小樽行きは何番線から出ますか？', kr: '오타루유키와 난반센카라 데마스카', en: 'Which platform does the Otaru train leave from?', note: '역 전광판의 행선지·출발 시각을 먼저 확인하세요.' },
+  { id: 't6', cat: 'transit', ko: '이 열차가 삿포로역에 서나요?', ja: 'この電車は札幌駅に止まりますか？', kr: '코노 덴샤와 삿포로에키니 토마리마스카', en: 'Does this train stop at Sapporo Station?', note: '' },
+  { id: 't7', cat: 'transit', ko: 'IC카드는 어디서 사나요?', ja: 'ICカードはどこで買えますか？', kr: '아이시-카-도와 도코데 카에마스카', en: 'Where can I buy an IC card?', note: '삿포로는 JR홋카이도 Kitaca가 기본. 자동발매기·みどりの窓口에서 구매.' },
+  { id: 't8', cat: 'transit', ko: '이 카드에 천 엔 충전해 주세요.', ja: 'このカードに千円チャージしてください。', kr: '코노 카-도니 센엔 챠-지 시테 구다사이', en: 'Please charge 1,000 yen on this card.', note: '자동충전기·키오스크도 가능. 잔액이 부족하면 개찰구에서 멈춥니다.' },
+  { id: 't9', cat: 'transit', ko: '잔액이 부족한 것 같아요. 충전할 수 있나요?', ja: '残高が足りないようです。チャージできますか？', kr: '잔다카가 타리나이 요-데스. 챠-지 데키마스카', en: 'I think my balance is too low. Can I top it up?', note: '' },
+  { id: 't10', cat: 'transit', ko: '개찰구는 어디에 있나요?', ja: '改札口はどこですか？', kr: '카이사츠구치와 도코데스카', en: 'Where is the ticket gate?', note: '' },
+  { id: 't11', cat: 'transit', ko: '몇 번 출구로 나가면 되나요?', ja: '何番出口から出ればいいですか？', kr: '난반데구치카라 데레바 이-데스카', en: 'Which exit should I take?', note: '삿포로역은 출구가 많음 — 남쪽(다이마루·스텔라), 북쪽(마이스테이스·27번 승강장).' },
+  { id: 't12', cat: 'transit', ko: '이 버스가 조잔케이 온천에 가나요?', ja: 'このバスは定山渓温泉に行きますか？', kr: '코노 바스와 조-잔케이온센니 이키마스카', en: 'Does this bus go to Jozankei Onsen?', note: '갓파라이너는 호쿠렌빌딩 앞 노상 27번 승강장 출발 — 일반 노선버스와 다릅니다.' },
+  { id: 't13', cat: 'transit', ko: '여기서 내려 주세요.', ja: 'ここで降ろしてください。', kr: '코코데 오로시테 구다사이', en: 'Please let me off here.', note: '택시에서는 ここで止めてください(코코데 토메테 구다사이).' },
+  { id: 't14', cat: 'transit', ko: '여기 가려면 어떻게 가야 하나요?', ja: 'ここへはどう行けばいいですか？', kr: '코코에와 도- 이케바 이-데스카', en: 'How do I get to this place?', note: '지도·사진을 함께 보여주며 물으면 가장 확실합니다.' },
+  { id: 't15', cat: 'transit', ko: '걸어서 몇 분 걸리나요?', ja: '歩いてどのくらいかかりますか？', kr: '아루이테 도노쿠라이 카카리마스카', en: 'How long does it take on foot?', note: '' },
+  { id: 't16', cat: 'transit', ko: '매표 창구(미도리노 마도구치)는 어디예요?', ja: 'みどりの窓口はどこですか？', kr: '미도리노 마도구치와 도코데스카', en: 'Where is the ticket office?', note: 'JR 패스·지정석·에키넷 수령은 여기서.' },
+  { id: 't17', cat: 'transit', ko: '에키넷 티켓리스로 예약했어요.', ja: 'えきねっとチケットレスで予約しました。', kr: '에키넷토 칫케토레스데 요야쿠 시마시타', en: 'I booked with Ekinet ticketless.', note: '등록한 IC카드를 개찰구에 대고 탑승(+¥800).' },
+  { id: 't18', cat: 'transit', ko: '삿포로역까지 부탁드립니다. (택시)', ja: '札幌駅までお願いします。', kr: '삿포로에키마데 오네가이시마스', en: 'To Sapporo Station, please.', note: '' },
+  // --- 호텔·짐 ---
+  { id: 'h1', cat: 'hotel', ko: '체크인하고 싶어요. 이 이름으로 예약했습니다.', ja: 'チェックインをお願いします。この名前で予約しています。', kr: '체쿠인오 오네가이시마스. 코노 나마에데 요야쿠 시테이마스', en: 'Id like to check in. My reservation is under this name.', note: '여권과 예약 화면을 함께 보여주면 가장 빠릅니다.' },
+  { id: 'h2', cat: 'hotel', ko: '예약을 확인해 주시겠어요?', ja: '予約を確認していただけますか？', kr: '요야쿠오 카쿠닌 시테 이타다케마스카', en: 'Could you check my reservation?', note: '마이스테이스 RYa0njg5h3 · 하나모미지 11558 · KOKO UWT566148.' },
+  { id: 'h3', cat: 'hotel', ko: '체크인 전에 짐을 맡길 수 있나요?', ja: 'チェックイン前に荷物を預かってもらえますか？', kr: '체쿠인 마에니 니모츠오 아즈캇테 모라에마스카', en: 'Could you keep my luggage before check-in?', note: '' },
+  { id: 'h4', cat: 'hotel', ko: '체크아웃 후에도 오늘 15시까지 짐을 맡아 주실 수 있나요?', ja: 'チェックアウト後も今日の15時まで荷物を預かっていただけますか？', kr: '체쿠아우토 고모 쿄-노 주-고지 마데 니모츠오 아즈캇테 이타다케마스카', en: 'Could you hold my luggage after checkout, until 3 p.m. today?', note: '12/16 마이스테이스에 같은 내용으로 요청해 둔 상태입니다.' },
+  { id: 'h5', cat: 'hotel', ko: '짐을 찾으러 왔습니다. 이 번호표입니다.', ja: '荷物を受け取りに来ました。この番号札です。', kr: '니모츠오 우케토리니 키마시타. 코노 방고-후다데스', en: 'Im here to collect my luggage. Here is my claim tag.', note: '' },
+  { id: 'h6', cat: 'hotel', ko: '조식은 몇 시부터이고, 어디에서 먹나요?', ja: '朝食は何時からですか？場所も教えてください。', kr: '초-쇼쿠와 난지카라데스카? 바쇼모 오시에테 구다사이', en: 'What time does breakfast start, and where is it served?', note: '마이스테이스 조식 1인 포함(12/15·16).' },
+  { id: 'h7', cat: 'hotel', ko: '대욕장은 몇 시까지 이용할 수 있나요?', ja: '大浴場は何時まで利用できますか？', kr: '다이요쿠조-와 난지마데 리요- 데키마스카', en: 'Until what time is the public bath open?', note: '하나모미지 여성 대욕장 22:30까지(현지 확인).' },
+  { id: 'h8', cat: 'hotel', ko: '전세탕(개인 욕실)을 예약하고 싶어요.', ja: '貸切風呂を予約したいです。', kr: '카시키리부로오 요야쿠 시타이데스', en: 'Id like to reserve a private bath.', note: '하나모미지 かく湯 12/16 19:45~20:45 예약 완료 — 이름과 시간만 확인하면 됩니다.' },
+  { id: 'h9', cat: 'hotel', ko: '수건을 두 장 더 주시겠어요?', ja: 'タオルをもう二枚いただけますか？', kr: '타오루오 모- 니마이 이타다케마스카', en: 'Could I have two more towels?', note: '' },
+  { id: 'h10', cat: 'hotel', ko: '체크아웃은 몇 시인가요?', ja: 'チェックアウトは何時ですか？', kr: '체쿠아우토와 난지데스카', en: 'What time is checkout?', note: '' },
+  { id: 'h11', cat: 'hotel', ko: '숙박세는 얼마인가요?', ja: '宿泊税はいくらですか？', kr: '슈쿠하쿠제-와 이쿠라데스카', en: 'How much is the accommodation tax?', note: '현장 결제 — 마이스테이스 ¥600(2박) · 하나모미지 ¥550(숙박+입탕) · KOKO ¥300.' },
+  { id: 'h12', cat: 'hotel', ko: '방 난방이 너무 뜨거워요. 조절해 주시겠어요?', ja: '部屋の暖房が効きすぎています。調整してもらえますか？', kr: '헤야노 단보-가 키키스기테이마스. 초-세이 시테 모라에마스카', en: 'The heating is too strong. Could you adjust it?', note: '' },
+  { id: 'h13', cat: 'hotel', ko: '체크아웃하겠습니다. 영수증도 주세요.', ja: 'チェックアウトをお願いします。領収書もください。', kr: '체쿠아우토오 오네가이시마스. 료-슈-쇼 모 구다사이', en: 'Id like to check out. And a receipt, please.', note: '' },
+  // --- 쇼핑·면세 ---
+  { id: 's1', cat: 'shop', ko: '면세 되나요?', ja: '免税できますか？', kr: '멘제- 데키마스카', en: 'Is this tax-free?', note: '2026-11-01부터 사후환급 — 매장은 세금 포함 결제, 환급은 공항에서.' },
+  { id: 's2', cat: 'shop', ko: '여권을 보여드리면 되나요?', ja: 'パスポートを見せればいいですか？', kr: '파스포-토오 미세레바 이-데스카', en: 'Should I show you my passport?', note: '여권 원본 필수(사본·사진 불가).' },
+  { id: 's3', cat: 'shop', ko: '면세 카운터는 어디에 있나요?', ja: '免税カウンターはどこですか？', kr: '멘제- 카운타-와 도코데스카', en: 'Where is the tax-free counter?', note: '' },
+  { id: 's4', cat: 'shop', ko: '공항에서 환급받는 방식인가요?', ja: '空港で還付を受ける方式ですか？', kr: '쿠-코-데 칸푸오 우케루 호-시키데스카', en: 'Is the refund processed at the airport?', note: '12/18 위탁 전 신치토세 국제선 3F 세관 키오스크에서 여권 스캔(3F 공사 → 2F 우회).' },
+  { id: 's5', cat: 'shop', ko: '이 옷을 찾고 있어요. 어디에 있나요?', ja: 'この服を探しています。どこにありますか？', kr: '코노 후쿠오 사가시테이마스. 도코니 아리마스카', en: 'Im looking for this item. Where can I find it?', note: '' },
+  { id: 's6', cat: 'shop', ko: '이 사진에 있는 물건 있나요?', ja: 'この写真の商品はありますか？', kr: '코노 샤신노 쇼-힌와 아리마스카', en: 'Do you have the item in this photo?', note: '사진을 크게 띄워 보여주면 가장 빠릅니다.' },
+  { id: 's7', cat: 'shop', ko: '이거 더 큰 사이즈 있나요?', ja: 'これのもっと大きいサイズはありますか？', kr: '코레노 못토 오키이 사이즈와 아리마스카', en: 'Do you have this in a larger size?', note: '호카 본디9 240-245 사이즈 확인용.' },
+  { id: 's8', cat: 'shop', ko: '재고 있나요? 새 상품으로 주세요.', ja: '在庫はありますか？新品でお願いします。', kr: '자이코와 아리마스카? 신핀데 오네가이시마스', en: 'Is it in stock? A new one, please.', note: '' },
+  { id: 's9', cat: 'shop', ko: '입어 봐도 될까요?', ja: '試着してもいいですか？', kr: '시챠쿠 시테모 이-데스카', en: 'May I try this on?', note: '' },
+  { id: 's10', cat: 'shop', ko: '이거 얼마예요?', ja: 'これはいくらですか？', kr: '코레와 이쿠라데스카', en: 'How much is this?', note: '' },
+  { id: 's11', cat: 'shop', ko: '카드로 계산할 수 있나요?', ja: 'カードで払えますか？', kr: '카-도데 하라에마스카', en: 'Can I pay by card?', note: '' },
+  { id: 's12', cat: 'shop', ko: '봉투에 넣어 주세요.', ja: '袋に入れてください。', kr: '후쿠로니 이레테 구다사이', en: 'Please put it in a bag.', note: '' },
+  { id: 's13', cat: 'shop', ko: '선물이라 포장해 주세요.', ja: 'プレゼント用に包んでください。', kr: '프레젠토요-니 츠츤데 구다사이', en: 'Please gift-wrap it.', note: '' },
+  { id: 's14', cat: 'shop', ko: '이 쿠폰 사용할 수 있나요?', ja: 'このクーポンは使えますか？', kr: '코노 쿠-폰와 츠카에마스카', en: 'Can I use this coupon?', note: '알펜 그룹 면세+5% 프로모 번호 20000682(2027-06-30까지)를 함께 제시.' },
+  { id: 's15', cat: 'shop', ko: '면세는 5,500엔부터인가요?', ja: '免税は5,500円からですか？', kr: '멘제-와 고센고햐쿠엔카라데스카', en: 'Is tax-free available from 5,500 yen?', note: '소비세 포함 5,500엔 이상(세전 5,000엔) 기준.' },
+  // --- 식당·계산 ---
+  { id: 'f1', cat: 'food', ko: '한 명인데 자리 있나요?', ja: '一人ですが、席はありますか？', kr: '히토리데스가, 세키와 아리마스카', en: 'Just one person — do you have a seat?', note: '카운터뿐인 가게는 カウンター席で大丈夫ですか(카운타-세키데 다이조-부데스카).' },
+  { id: 'f2', cat: 'food', ko: '한국어 메뉴판 있나요?', ja: '韓国語のメニューはありますか？', kr: '칸코쿠고노 메뉴-와 아리마스카', en: 'Do you have a Korean menu?', note: '' },
+  { id: 'f3', cat: 'food', ko: '영어 메뉴판 주세요.', ja: '英語のメニューをお願いします。', kr: '에-고노 메뉴-오 오네가이시마스', en: 'An English menu, please.', note: '' },
+  { id: 'f4', cat: 'food', ko: '사진 있는 메뉴판 있나요?', ja: '写真付きのメニューはありますか？', kr: '샤신츠키노 메뉴-와 아리마스카', en: 'Do you have a menu with photos?', note: '' },
+  { id: 'f5', cat: 'food', ko: '이거 주세요.', ja: 'これをください。', kr: '코레오 구다사이', en: 'This one, please.', note: '메뉴를 손가락으로 가리키며 말하면 가장 확실합니다.' },
+  { id: 'f6', cat: 'food', ko: '추천 메뉴가 뭐예요?', ja: 'おすすめは何ですか？', kr: '오스스메와 난데스카', en: 'What do you recommend?', note: '' },
+  { id: 'f7', cat: 'food', ko: '양고기는 빼주세요. 못 먹어요.', ja: 'ラム肉は抜いてください。食べられません。', kr: '라무니쿠와 누이테 구다사이. 타베라레마센', en: 'Please leave out the lamb — I cant eat it.', note: '징기스칸(ジンギスカン)도 양고기입니다. 메뉴판에서 피하세요.' },
+  { id: 'f8', cat: 'food', ko: '고수는 빼주세요.', ja: 'パクチーは抜いてください。', kr: '파쿠치-와 누이테 구다사이', en: 'No coriander, please.', note: '' },
+  { id: 'f9', cat: 'food', ko: '알레르기가 있어요. 이거 괜찮을까요?', ja: 'アレルギーがあります。これは大丈夫ですか？', kr: '아레루기-가 아리마스. 코레와 다이조-부데스카', en: 'I have an allergy. Is this okay for me?', note: '재료명을 붙일 때는 〇〇アレルギーがあります(○○ 알레르기가 있어요).' },
+  { id: 'f10', cat: 'food', ko: '물 한 잔 주세요.', ja: 'お水をください。', kr: '오미즈오 구다사이', en: 'Water, please.', note: '일본 식당은 물·오시보리(おしぼり)가 기본 제공입니다.' },
+  { id: 'f11', cat: 'food', ko: '휴지 좀 주세요.', ja: 'ティッシュをください。', kr: '티슈오 구다사이', en: 'Could I have some tissues?', note: '' },
+  { id: 'f12', cat: 'food', ko: '앞접시 하나 더 주세요.', ja: '取り皿をもう一枚ください。', kr: '토리자라오 모- 이치마이 구다사이', en: 'One more sharing plate, please.', note: '' },
+  { id: 'f13', cat: 'food', ko: '계산서 주세요.', ja: 'お会計をお願いします。', kr: '오카이케이오 오네가이시마스', en: 'The check, please.', note: '선불 가게는 レジでお願いします(레지데 오네가이시마스).' },
+  { id: 'f14', cat: 'food', ko: '카드로 계산할게요.', ja: 'カードで払います。', kr: '카-도데 하라이마스', en: 'Ill pay by card.', note: '삿포로 시내 식당·편의점은 카드·IC 결제가 대부분 됩니다.' },
+  { id: 'f15', cat: 'food', ko: '따로 계산할 수 있나요?', ja: '別々に払えますか？', kr: '베츠베츠니 하라에마스카', en: 'Can we pay separately?', note: '' },
+  { id: 'f16', cat: 'food', ko: '맛있게 먹었습니다. 잘 먹었습니다.', ja: 'とてもおいしかったです。ごちそうさまでした。', kr: '토테모 오이시캇타데스. 고치소-사마데시타', en: 'It was delicious — thank you for the meal.', note: '' },
+  { id: 'f17', cat: 'food', ko: '예약한 사람입니다. (19시, 1명)', ja: '予約した者ですが。', kr: '요야쿠 시타 모노데스가', en: 'I have a reservation.', note: '우오키치 12/14 19:00 · 타베로그 37UE96VGQJ 화면을 함께 보여주세요.' },
+  { id: 'f18', cat: 'food', ko: '남은 음식 포장해 주실 수 있나요?', ja: '持ち帰りできますか？', kr: '모치카에리 데키마스카', en: 'Can I take the leftovers to go?', note: '가게에 따라 불가. テイクアウト(테이쿠아우토)도 통합니다.' },
+  // --- 편의점·기타 ---
+  { id: 'e1', cat: 'etc', ko: '데워 주세요.', ja: '温めてください。', kr: '아타타메테 구다사이', en: 'Please heat this up.', note: '점원이 温めますか(아타타메마스카) 하고 물으면 はい、お願いします(하이, 오네가이시마스).' },
+  { id: 'e2', cat: 'etc', ko: '봉투 주세요.', ja: '袋をください。', kr: '후쿠로오 구다사이', en: 'A bag, please.', note: '봉투는 유상(보통 ¥3~5). 필요 없으면 e3처럼 거절.' },
+  { id: 'e3', cat: 'etc', ko: '봉투는 괜찮습니다.', ja: '袋は大丈夫です。', kr: '후쿠로와 다이조-부데스', en: 'No bag, thank you.', note: '' },
+  { id: 'e4', cat: 'etc', ko: '젓가락 넣어 주세요.', ja: '箸を入れてください。', kr: '하시오 이레테 구다사이', en: 'Please include chopsticks.', note: '수저는 スプーン(스푼). 편의점 도시락엔 젓가락이 기본.' },
+  { id: 'e5', cat: 'etc', ko: '근처에 약국 있나요?', ja: '近くに薬局はありますか？', kr: '치카쿠니 야쿠쿄쿠와 아리마스카', en: 'Is there a pharmacy nearby?', note: '' },
+  { id: 'e6', cat: 'etc', ko: '이 약을 사고 싶어요. 목이 아파요.', ja: 'この薬が欲しいです。のどが痛いです。', kr: '코노 쿠스리가 호시이데스. 노도가 이타이데스', en: 'Id like this medicine. I have a sore throat.', note: 'お腹(배)·頭(머리)·熱(열)로 바꿔 말할 수 있습니다.' },
+  { id: 'e7', cat: 'etc', ko: '병원에 가고 싶어요.', ja: '病院に行きたいです。', kr: '뵤-인니 이키타이데스', en: 'I need to see a doctor.', note: '' },
+  { id: 'e8', cat: 'etc', ko: '화장실은 어디에 있나요?', ja: 'トイレはどこですか？', kr: '토이레와 도코데스카', en: 'Where is the restroom?', note: '' },
+  { id: 'e9', cat: 'etc', ko: '와이파이 비밀번호 알려 주세요.', ja: 'Wi-Fiのパスワードを教えてください。', kr: '와이파이노 파스와-도오 오시에테 구다사이', en: 'Could you tell me the Wi-Fi password?', note: '' },
+  { id: 'e10', cat: 'etc', ko: '휴대폰을 충전할 곳이 있나요?', ja: '携帯を充電できる場所はありますか？', kr: '케-타이오 주-덴 데키루 바쇼와 아리마스카', en: 'Is there somewhere I can charge my phone?', note: '' },
+  { id: 'e11', cat: 'etc', ko: '실례합니다. (말을 걸 때)', ja: 'すみません。', kr: '스미마센', en: 'Excuse me.', note: '' },
+  { id: 'e12', cat: 'etc', ko: '감사합니다.', ja: 'ありがとうございます。', kr: '아리가토- 고자이마스', en: 'Thank you very much.', note: '' },
+  { id: 'e13', cat: 'etc', ko: '죄송합니다.', ja: 'ごめんなさい。', kr: '고멘나사이', en: 'Im sorry.', note: '가게·호텔에서는 申し訳ありません(모-시와케 아리마센)이 더 정중합니다.' },
+  { id: 'e14', cat: 'etc', ko: '사진 좀 찍어 주실 수 있나요?', ja: '写真を撮ってもらえますか？', kr: '샤신오 톳테 모라에마스카', en: 'Could you take a photo of me?', note: '' },
+  { id: 'e15', cat: 'etc', ko: '영어 하실 수 있나요?', ja: '英語は話せますか？', kr: '에-고와 하나세마스카', en: 'Do you speak English?', note: '역·호텔·면세점은 영어 가능 직원이 많은 편. 안 되면 번역 앱 화면을 보여주세요.' },
+  { id: 'e16', cat: 'etc', ko: '천천히 말해 주세요.', ja: 'ゆっくり話してください。', kr: '윳쿠리 하나시테 구다사이', en: 'Please speak slowly.', note: '' },
+  { id: 'e17', cat: 'etc', ko: '도와주세요!', ja: '助けてください！', kr: '타스케테 구다사이!', en: 'Help me, please!', note: '경찰 110 · 구급·화재 119.' },
+  { id: 'e18', cat: 'etc', ko: '몸이 아파요. 구급차를 불러 주세요.', ja: '具合が悪いです。救急車を呼んでください。', kr: '구아이가 와루이데스. 큐-큐-샤오 욘데 구다사이', en: 'I feel sick. Please call an ambulance.', note: '' },
+  { id: 'e19', cat: 'etc', ko: '지갑(여권)을 잃어버렸어요.', ja: '財布をなくしました。', kr: '사이후오 나쿠시마시타', en: 'I lost my wallet.', note: '여권이면 パスポート(파스포-토). 주삿포로 총영사관 +81-11-218-0288.' },
+  { id: 'e20', cat: 'etc', ko: '택시를 불러 주세요.', ja: 'タクシーを呼んでください。', kr: '탁쿠시-오 욘데 구다사이', en: 'Please call a taxi.', note: '' }
+];
+
+let convoCat = 'all';
+let convoBigId = null;
+let convoVoices = [];
+
+function loadConvoVoices() {
+  try { convoVoices = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : []; } catch (e) { convoVoices = []; }
+}
+if ('speechSynthesis' in window) {
+  loadConvoVoices();
+  try { window.speechSynthesis.addEventListener('voiceschanged', loadConvoVoices); } catch (e) {}
+}
+
+let convoToastTimer = null;
+function convoToast(msg) {
+  const t = document.getElementById('convo-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(convoToastTimer);
+  convoToastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+
+function speakPhraseById(id, lang) {
+  const p = PHRASES.find(x => x.id === id);
+  if (!p) return;
+  speakPhrase(lang === 'ja' ? p.ja : p.en, lang);
+}
+
+function speakPhrase(text, lang) {
+  if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+    convoToast('이 브라우저는 발음 듣기를 지원하지 않습니다. 한글 발음을 그대로 읽어 주세요.');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    if (!convoVoices.length) loadConvoVoices();
+    const prefix = lang === 'ja' ? 'ja' : 'en';
+    const voice = convoVoices.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(prefix));
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'ja' ? 'ja-JP' : 'en-US';
+    u.rate = lang === 'ja' ? 0.88 : 0.95;
+    if (voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+    if (!voice) convoToast(lang === 'ja' ? '이 기기에 일본어 음성이 없어 기본 음성으로 재생합니다. 발음이 어색하면 한글 발음을 읽어 주세요.' : '이 기기에 영어 음성이 없어 기본 음성으로 재생합니다.');
+  } catch (e) {
+    convoToast('발음 재생에 실패했습니다. 한글 발음을 그대로 읽어 주세요.');
+  }
+}
+
+function filterConvo(cat, btn) {
+  convoCat = cat;
+  document.querySelectorAll('#convo-cat-pills .day-pill').forEach(p => { p.classList.remove('active'); p.style.background = ''; });
+  if (btn) { btn.classList.add('active'); btn.style.background = 'var(--primary)'; }
+  renderConvo();
+}
+
+function resetConvo() {
+  const input = document.getElementById('convo-search');
+  if (input) input.value = '';
+  const first = document.querySelector('#convo-cat-pills .day-pill');
+  filterConvo('all', first);
+}
+
+function renderConvo() {
+  const grid = document.getElementById('convo-grid');
+  const countEl = document.getElementById('convo-count');
+  if (!grid) return;
+  const input = document.getElementById('convo-search');
+  const q = (input && input.value ? input.value : '').trim().toLowerCase();
+  const list = PHRASES.filter(p => {
+    if (convoCat !== 'all' && p.cat !== convoCat) return false;
+    if (!q) return true;
+    return [p.ko, p.ja, p.kr, p.en, p.note || ''].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  if (countEl) {
+    const catName = CONVO_CATS[convoCat] || '전체';
+    countEl.innerHTML = catName + (q ? ' · 검색어 「' + q + '」' : '') + ' — <b>' + list.length + '</b>문장 표시 / 전체 ' + PHRASES.length + '문장';
+  }
+  if (!list.length) {
+    grid.innerHTML = '<div class="convo-empty">검색 결과가 없습니다. 다른 단어로 찾아보세요.<br><br><button class="cbtn speak" onclick="resetConvo()">전체 문장 보기</button></div>';
+    return;
+  }
+  grid.innerHTML = list.map((p, i) => (
+    '<article class="convo-card">' +
+      '<div class="convo-head"><span class="convo-no">' + (i + 1) + '</span><span class="badge pri">' + CONVO_CATS[p.cat] + '</span></div>' +
+      '<div class="convo-ko">' + p.ko + '</div>' +
+      '<div class="convo-ja" lang="ja">' + p.ja + '</div>' +
+      '<div class="convo-kr"><span class="kr-label">읽기</span><span>' + p.kr + '</span></div>' +
+      '<div class="convo-en" lang="en">' + p.en + '</div>' +
+      (p.note ? '<div class="convo-note">' + p.note + '</div>' : '') +
+      '<div class="convo-actions">' +
+        '<button class="cbtn speak" onclick="speakPhraseById(\'' + p.id + '\',\'ja\')">🔊 일본어</button>' +
+        '<button class="cbtn speak" onclick="speakPhraseById(\'' + p.id + '\',\'en\')">🔊 영어</button>' +
+        '<button class="cbtn big" onclick="openConvoBig(\'' + p.id + '\')">📱 크게 보기</button>' +
+      '</div>' +
+    '</article>'
+  )).join('');
+}
+
+function openConvoBig(id) {
+  const p = PHRASES.find(x => x.id === id);
+  if (!p) return;
+  convoBigId = id;
+  const body = document.getElementById('convo-big-body');
+  body.innerHTML =
+    '<div class="big-ko">' + CONVO_CATS[p.cat] + ' · 이렇게 말해 주세요</div>' +
+    '<div class="big-ja" lang="ja">' + p.ja + '</div>' +
+    '<div class="big-kr">' + p.kr + '</div>' +
+    '<div class="big-en" lang="en">' + p.en + '</div>' +
+    (p.note ? '<div class="big-note">' + p.note + '</div>' : '') +
+    '<div class="big-actions">' +
+      '<button class="cbtn speak" onclick="speakPhraseById(\'' + p.id + '\',\'ja\')">🔊 일본어 재생</button>' +
+      '<button class="cbtn speak" onclick="speakPhraseById(\'' + p.id + '\',\'en\')">🔊 영어 재생</button>' +
+      '<button class="cbtn big" onclick="closeModal(\'convo-big-modal\')">닫기</button>' +
+    '</div>';
+  document.getElementById('convo-big-modal').classList.add('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const m = document.getElementById('convo-big-modal');
+  if (m && m.classList.contains('open')) m.classList.remove('open');
+});
+
 // INIT
 window.addEventListener('DOMContentLoaded', () => {
+  renderConvo();
   renderAllMapCards();
   renderAllSvgMap(0);
   renderShop();
